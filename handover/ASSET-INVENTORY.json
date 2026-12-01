@@ -1,0 +1,124 @@
+[
+  {
+    "path": "handover/original-brand-files/Finalised_Brand_Identity_Guidelines_1_1.pdf",
+    "bytes": 2548523,
+    "sha256": "c1c5f7b62d97a300eadf4cfc1effc6ca716fbd7deebac6e594f07eb877ff5842"
+  },
+  {
+    "path": "handover/original-brand-files/image.png",
+    "bytes": 13932,
+    "sha256": "0c78560f709f937aa77d17572a5c8d4f0624750f08452f678ec14a8313fe02e7",
+    "dimensions": [
+      205,
+      172
+    ]
+  },
+  {
+    "path": "public/apple-touch-icon.png",
+    "bytes": 9065,
+    "sha256": "144dc87ab205ce9971976f1c5befa55de8b00fc3929cd629491c59f9b63065de",
+    "dimensions": [
+      180,
+      180
+    ]
+  },
+  {
+    "path": "public/favicon.ico",
+    "bytes": 29313,
+    "sha256": "7e90bcb16058d3c52f7863f2b65cf2bfb4f265c3c6f9fcc3d7cc81cfedc0be27",
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "public/icon-192.png",
+    "bytes": 6542,
+    "sha256": "62c768bcbe1f2789faa916030495e3f8f79ff2a57a4813fa6834a16533a5df00",
+    "dimensions": [
+      192,
+      192
+    ]
+  },
+  {
+    "path": "public/icon-512.png",
+    "bytes": 9743,
+    "sha256": "cf01dec3d97c1721963287aff0a46fc84a9f9dfda627951a390ed3ab199fd184",
+    "dimensions": [
+      512,
+      512
+    ]
+  },
+  {
+    "path": "public/logo-dark.png",
+    "bytes": 42850,
+    "sha256": "60e9fb67678a2e37ec6a1f6558d7c41449d1432a9c7132c519105bf2671711e7",
+    "dimensions": [
+      1008,
+      210
+    ]
+  },
+  {
+    "path": "public/logo-light.png",
+    "bytes": 23394,
+    "sha256": "51ac47ae78598b65428b0fc1f0e6da0a9ef788462f6576f9f15ae5838c4605dd",
+    "dimensions": [
+      674,
+      140
+    ]
+  },
+  {
+    "path": "public/logo-mark.png",
+    "bytes": 16104,
+    "sha256": "43aeff9dcac6109545b3f335ccdce0d98c1564f6113955668963465857fc0583",
+    "dimensions": [
+      256,
+      201
+    ]
+  },
+  {
+    "path": "public/resources/brand.jpg",
+    "bytes": 51583,
+    "sha256": "b61188690d8b67fbcbd1fe6f5c879661e22148de3b32a2db9041d62f94683cf8",
+    "dimensions": [
+      1088,
+      608
+    ]
+  },
+  {
+    "path": "public/resources/demo.jpg",
+    "bytes": 68109,
+    "sha256": "0f4d96c35d9dc6f5802166ca931053bc04e140e8944e3acc7c366057c62fa855",
+    "dimensions": [
+      1088,
+      608
+    ]
+  },
+  {
+    "path": "public/resources/guide.jpg",
+    "bytes": 65549,
+    "sha256": "b68f3e7794bbb3d4ea50fbdc23e1a07cfde9f4cd636984976527c1c15dd110ec",
+    "dimensions": [
+      1088,
+      608
+    ]
+  },
+  {
+    "path": "public/resources/pricing.jpg",
+    "bytes": 66063,
+    "sha256": "f726b208562a622cee0508926ce47d180504eaa813b645f6a2305f20c4b4864f",
+    "dimensions": [
+      1088,
+      608
+    ]
+  },
+  {
+    "path": "public/resources/sales.jpg",
+    "bytes": 81826,
+    "sha256": "2514b948d3cb00774ececf298abdd43134c91be051de935e704449d3276438e3",
+    "dimensions": [
+      1088,
+      608
+    ]
+  }
+]
