@@ -109,7 +109,7 @@ function DeckPanel({ title, items, defaultOpen = false, onSeeAll }: { title: str
         )}
       </div>
       {open && (
-        <div id={id} className="relative px-4 pb-6 md:px-6">
+        <div id={id} className="relative px-4 pb-6 md:px-2">
           <ResourceCarousel items={items} label={title} />
         </div>
       )}

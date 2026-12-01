@@ -2,7 +2,8 @@ import {
   Award, BookOpen, Calculator, MousePointerClick, Palette, Presentation, Scale, Tag, Target, Video,
   type LucideIcon,
 } from "lucide-react";
-import type { ResourceType } from "@/types/portal";
+import type { Resource, ResourceType } from "@/types/portal";
+import { TopicArt, topicFor } from "@/components/portal/Illustrations";
 import { cn } from "@/lib/utils";
 
 export const TYPE_ICON: Record<ResourceType, LucideIcon> = {
@@ -12,22 +13,17 @@ export const TYPE_ICON: Record<ResourceType, LucideIcon> = {
 };
 
 /**
- * Cover for a resource with no preview image of its own, in the style of the
- * "Yavrio Light Deck" (Brand guidelines 2.0): Yavrio White, an Electric Blue tint
- * bottom-left and a Pink tint bottom-right, the supplied logo top-left (1.5), and
- * the category icon in brand greens. Nothing here redraws the logo.
+ * Card cover in the style of the "Yavrio Light Deck" (Brand guidelines 2.0): Yavrio White
+ * washed with Electric Blue and Pink, the supplied logo top-left (1.5), and a brand-green
+ * illustration of what the document is about.
  */
-export function BrandCover({ type, className }: { type: ResourceType; className?: string }) {
-  const Icon = TYPE_ICON[type];
+export function BrandCover({ resource, className }: { resource: Pick<Resource, "title" | "type">; className?: string }) {
   return (
-    <div className={cn("relative h-full w-full overflow-hidden bg-[#f0f2f5]", className)} aria-hidden>
-      <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_100%,rgba(12,239,246,0.38),transparent_60%),radial-gradient(70%_70%_at_100%_100%,rgba(255,78,219,0.16),transparent_65%)]" />
-      <img src="/logo-dark.png" alt="" className="absolute left-4 top-4 h-5 w-auto" />
-      <div className="absolute -bottom-3 right-5 flex h-[64%] items-end">
-        <div className="flex aspect-square h-full items-center justify-center rounded-[15px] bg-gradient-to-br from-[#06af6e] to-[#069b63] shadow-[0_12px_30px_-12px_rgba(6,155,99,0.7)]">
-          <Icon className="h-1/2 w-1/2 text-white" strokeWidth={1.6} />
-        </div>
-      </div>
+    <div className={cn("relative h-full w-full overflow-hidden bg-[#f3fbf8]", className)} aria-hidden>
+      <div className="absolute inset-0 bg-[radial-gradient(90%_120%_at_0%_0%,rgba(12,239,246,0.22),transparent_55%),radial-gradient(80%_110%_at_100%_100%,rgba(255,78,219,0.16),transparent_60%),linear-gradient(120deg,#effcf7,#f7f4fb)]" />
+      <div className="absolute inset-y-0 right-0 w-[42%] bg-[linear-gradient(115deg,transparent_0%,rgba(6,175,110,0.07)_40%,transparent_41%,transparent_60%,rgba(12,239,246,0.08)_61%,transparent_75%)]" />
+      <img src="/logo-dark.png" alt="" className="absolute left-3.5 top-3.5 h-[13%] max-h-5 w-auto" />
+      <TopicArt topic={topicFor(resource)} className="absolute bottom-[-6%] right-[2%] h-[108%] w-auto drop-shadow-sm transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.04]" />
     </div>
   );
 }

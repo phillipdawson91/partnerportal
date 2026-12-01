@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ChevronLeft, ChevronRight, Download, ExternalLink, Eye, File, FileSpreadsheet, FileText, Film, FolderArchive,
+  ChevronLeft, ChevronRight, Download, ExternalLink, File, FileSpreadsheet, FileText, Film, FolderArchive,
   Image as ImageIcon, Link2, Loader2, MousePointerClick, Presentation, type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -82,52 +82,39 @@ const FORMAT_ICON: Record<ResourceFormat, LucideIcon> = {
   demo: MousePointerClick, link: Link2, zip: FolderArchive, other: File,
 };
 
-/** The document's own cover (SharePoint preview), or a Light Deck cover when there is none. */
-function Cover({ r }: { r: Resource }) {
-  const [failed, setFailed] = useState(false);
-  if (!r.thumbnailUrl || failed) return <BrandCover type={r.type} />;
-  return (
-    <img src={r.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)}
-      className="h-full w-full bg-white object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]" />
-  );
-}
-
-export function ResourceCard({ r, compact = false }: { r: Resource; compact?: boolean }) {
+export function ResourceCard({ r }: { r: Resource; compact?: boolean }) {
   const { open, busy } = useResourceOpener();
   const fresh = freshness(r);
   const external = !r.managed && !!r.viewUrl;
   const viewing = busy === `${r.id}:view`;
   const downloading = busy === `${r.id}:download`;
   const Icon = FORMAT_ICON[r.format ?? "other"];
+  const meta = [r.format && FORMAT_LABEL[r.format], r.erp.map(erpShort).join(" and "), regionLabel(r.regions)].filter(Boolean).join(" · ");
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[15px] bg-card text-card-foreground shadow-[0_10px_28px_-14px_rgba(0,0,0,0.45)] ring-1 ring-black/5 transition-shadow hover:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.55)]">
-      <button type="button" onClick={() => open(r, "view")} aria-hidden="true" tabIndex={-1}
-        className={cn("relative block w-full overflow-hidden bg-[#f0f2f5]", compact ? "aspect-[2/1]" : "aspect-[16/10]")}>
-        <Cover r={r} />
-        {fresh && <span className="absolute right-3 top-3 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground shadow">{fresh}</span>}
-      </button>
-      {/* Charcoal title bar, as on Yavrio's own collateral cards. */}
-      <div className="flex min-h-14 items-center gap-2.5 bg-[#2e2e2e] px-4 py-3 text-white">
-        <Icon className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
-        <h3 className="line-clamp-2 min-w-0 text-[15px] font-semibold leading-snug">{r.title}</h3>
-      </div>
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
-        {!compact && r.description && <p className="line-clamp-2 text-[13px] text-muted-foreground">{r.description}</p>}
-        <p className={cn("truncate text-xs text-muted-foreground", !compact && r.description && "mt-1.5")}>
-          {[r.format && FORMAT_LABEL[r.format], r.erp.map(erpShort).join(" and "), regionLabel(r.regions)].filter(Boolean).join(" · ")}
-        </p>
-        <div className="mt-auto flex flex-wrap gap-2 pt-3">
-          <Button size="sm" onClick={() => open(r, "view")} disabled={viewing} aria-label={`${external ? "Open" : "View"} ${r.title}`}>
-            {viewing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : external ? <ExternalLink className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-            {external ? "Open" : "View"}
-          </Button>
-          {r.downloadUrl !== null && (
-            <Button size="sm" variant="outline" onClick={() => open(r, "download")} disabled={downloading} aria-label={`Download ${r.title}`}>
-              {downloading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}Download
-            </Button>
-          )}
+    <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[15px] bg-[#2e2e2e] text-white shadow-[0_14px_30px_-16px_rgba(0,0,0,0.7)] ring-1 ring-white/5 transition-transform duration-300 hover:-translate-y-0.5">
+      {/* One click target for the whole card: preview in the portal, or open the demo/link. */}
+      <button type="button" onClick={() => open(r, "view")} disabled={viewing} title={r.description ?? r.title}
+        aria-label={`${external ? "Open" : "View"} ${r.title}. ${meta}`} className="flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0ceff6]">
+        <div className="relative aspect-[23/10] w-full overflow-hidden rounded-t-[15px]">
+          <BrandCover resource={r} />
+          {fresh && <span className="absolute right-3 top-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground shadow">{fresh}</span>}
+          {viewing && <span className="absolute inset-0 flex items-center justify-center bg-white/60"><Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden /></span>}
         </div>
-      </div>
+        <span className="flex min-h-[54px] flex-1 items-center gap-2.5 py-3 pl-4 pr-12">
+          <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
+          <span className="min-w-0">
+            <span className="block truncate text-[15px] font-semibold leading-tight">{r.title}</span>
+            <span className="mt-0.5 block truncate text-[11px] text-white/55">{meta}</span>
+          </span>
+        </span>
+      </button>
+      {r.downloadUrl !== null && (
+        <button type="button" onClick={() => open(r, "download")} disabled={downloading} aria-label={`Download ${r.title}`} title="Download"
+          className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ceff6]">
+          {downloading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
+        </button>
+      )}
+      {external && <ExternalLink className="pointer-events-none absolute bottom-[18px] right-4 h-3.5 w-3.5 text-white/50" aria-hidden />}
     </article>
   );
 }
@@ -150,15 +137,15 @@ export function ResourceCarousel({ items, label }: { items: Resource[]; label: s
   }, []);
   useEffect(() => { update(); }, [update, items.length]);
   const scroll = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: "smooth" });
-  const arrow = "absolute top-[38%] z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#2e2e2e]/90 text-white shadow-lg ring-1 ring-white/15 transition hover:bg-[#2e2e2e] md:flex";
+  const arrow = "absolute top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#3a3a3a] text-[#0ceff6] shadow-lg ring-1 ring-white/10 transition hover:bg-[#444] md:flex";
   return (
-    <div className="relative">
-      {!edges.start && <button type="button" onClick={() => scroll(-1)} className={cn(arrow, "-left-2")} aria-label={`Scroll ${label} left`}><ChevronLeft className="h-5 w-5" /></button>}
+    <div className="relative md:px-12">
+      {!edges.start && <button type="button" onClick={() => scroll(-1)} className={cn(arrow, "left-0")} aria-label={`Scroll ${label} left`}><ChevronLeft className="h-5 w-5" /></button>}
       <ul ref={ref} onScroll={update} aria-label={label}
         className="-mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {items.map((r) => <li key={r.id} className="w-[78%] shrink-0 snap-start sm:w-[300px]"><ResourceCard r={r} /></li>)}
+        {items.map((r) => <li key={r.id} className="w-[80%] shrink-0 snap-start sm:w-[330px]"><ResourceCard r={r} /></li>)}
       </ul>
-      {!edges.end && <button type="button" onClick={() => scroll(1)} className={cn(arrow, "-right-2")} aria-label={`Scroll ${label} right`}><ChevronRight className="h-5 w-5" /></button>}
+      {!edges.end && <button type="button" onClick={() => scroll(1)} className={cn(arrow, "right-0")} aria-label={`Scroll ${label} right`}><ChevronRight className="h-5 w-5" /></button>}
     </div>
   );
 }
