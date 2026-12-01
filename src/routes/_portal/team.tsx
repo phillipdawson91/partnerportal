@@ -49,7 +49,7 @@ function Team({ pid }: { pid: string }) {
   return (
     <>
       <PageHeader title="Team" intro={`Your firm is one team. Up to ${TEAM_CAP} people can join, and Bips are shared by everyone.`} />
-      <div className="grid gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
         {canAdminTeam && (
           <Panel title="Invite a colleague" action={<span className="text-[13px] text-muted-foreground">{t.data?.length ?? 0} of {TEAM_CAP} places used</span>}>
             {full ? <p className="text-[15px]">Your team is full. Remove someone to make room for a new colleague.</p> : (<>

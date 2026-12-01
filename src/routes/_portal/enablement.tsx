@@ -57,7 +57,7 @@ function EnablementPage() {
             {next && <p className="mt-4 text-sm"><span className="text-muted-foreground">Up next: </span><span className="font-medium">{next.title}</span></p>}
           </Panel>
 
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <Accordion type="multiple" defaultValue={next ? [next.id] : []} className="space-y-3">
               {modules.map((m) => {
                 const complete = done.has(m.id);
@@ -81,8 +81,8 @@ function EnablementPage() {
                     </AccordionTrigger>
                     <AccordionContent className="pb-5">
                       <p className="text-sm text-muted-foreground">{m.summary}</p>
-                      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                        {m.resources.map((r) => <li key={r.id}><ResourceCard r={r} compact /></li>)}
+                      <ul className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
+                        {m.resources.map((r) => <li key={r.id} className="min-w-0"><ResourceCard r={r} compact /></li>)}
                       </ul>
                       <div className="mt-4 flex items-center gap-3">
                         <Button variant={complete ? "outline" : "default"} size="sm" onClick={() => mark.mutate({ id: m.id, done: !complete })}>
