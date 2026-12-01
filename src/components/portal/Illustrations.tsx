@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import type { Resource, ResourceType } from "@/types/portal";
 
 /**
@@ -10,28 +10,50 @@ import type { Resource, ResourceType } from "@/types/portal";
 
 export type Topic =
   | "card" | "link" | "shield" | "burst" | "bank" | "reconcile" | "price" | "recurring" | "globe"
-  | "deck" | "play" | "book" | "star" | "target" | "legal" | "palette" | "rocket";
+  | "deck" | "play" | "book" | "star" | "target" | "legal" | "palette" | "rocket"
+  | "plane" | "checklist" | "lock" | "refund" | "receipt" | "calculator" | "papers" | "leaflet" | "mic" | "flag"
+  | "bulb" | "question" | "frame" | "vault" | "feed" | "trophy" | "knight";
 
 /** Order matters: the first rule whose words appear in the title wins. */
 const RULES: [RegExp, Topic][] = [
-  [/battlecard|\bvs\b|sales play|objection/i, "target"],
-  [/chargeback|refund|fraud|verif|payee|security|secure|approval|protect/i, "shield"],
-  [/pay(ment)? ?links?|pay by link|link/i, "link"],
+  [/\bvs\b|versus|compet/i, "knight"],
+  [/rails|limits/i, "bulb"],
+  [/battlecard|sales play|objection|fits|activation/i, "target"],
+  [/refund/i, "refund"],
+  [/chargeback|fraud|dispute/i, "shield"],
+  [/tokeni[sz]|security|secure|encrypt|data protection/i, "lock"],
+  [/verif|payee|approval|authori[sz]/i, "checklist"],
+  [/pay(ment)? ?links?|pay by link/i, "link"],
   [/payout|settle/i, "burst"],
-  [/direct debit|bacs|mandate|collection|recurring|subscription/i, "recurring"],
+  [/direct debit|bacs|mandate|collection|recurring|subscription|\bpad\b/i, "recurring"],
   [/reconcil|match/i, "reconcile"],
   [/international|multi-currency|currency|\bxe\b|\bfx\b|sepa|\bach\b|rails|global|swift/i, "globe"],
-  [/price|pricing|cost|roi|calculator|builder/i, "price"],
-  [/demo|video|webinar|training|recording|walkthrough/i, "play"],
-  [/\bcards?\b|card payments|tokeni[sz]/i, "card"],
-  [/bank|feed|transaction|treasury|connect|statement/i, "bank"],
-  [/story|testimonial|case stud|award|cnbc/i, "star"],
-  [/battlecard|\bvs\b|sales play|fits|objection|activation/i, "target"],
+  [/send(ing)? payments?|payment run|domestic payments|paying vendors|payment journal/i, "plane"],
+  [/roi|calculator/i, "calculator"],
+  [/price list|pricing/i, "receipt"],
+  [/price|cost|builder/i, "price"],
+  [/webinar|recording|podcast/i, "mic"],
+  [/demo|video|training|walkthrough/i, "play"],
+  [/\bcards?\b|card payments/i, "card"],
+  [/treasury|cash management|liquidity/i, "vault"],
+  [/feed|transactions?|statement/i, "feed"],
+  [/bank|connect/i, "bank"],
+  [/success stor|case stud/i, "trophy"],
+  [/testimonial|award|cnbc|story/i, "star"],
   [/agreement|legal|terms|contract/i, "legal"],
-  [/logo|brand|screenshot|banner|theme|copy|background/i, "palette"],
-  [/how to|guide|getting started|onboarding|set ?up|faq|install|journal/i, "book"],
-  [/getting started|go live|launch/i, "rocket"],
-  [/deck|overview|solution|brochure|whitepaper|product|one-pager|infographic/i, "deck"],
+  [/screenshot|image|photo/i, "frame"],
+  [/\bcopy\b|wording|blog|email template|press release/i, "papers"],
+  [/banner|rollup|roll-up/i, "flag"],
+  [/theme|template/i, "deck"],
+  [/logo|brand|background/i, "palette"],
+  [/faq|question/i, "question"],
+  [/\bkb\b|knowledge|explained|how .* works|rails|limits/i, "bulb"],
+  [/getting started|go(ing)? live|launch|install/i, "flag"],
+  [/onboarding|set ?up|activat/i, "rocket"],
+  [/how to|guide|journal|update/i, "book"],
+  [/whitepaper|white paper|report/i, "papers"],
+  [/brochure|one-pager|one pager|leaflet|infographic/i, "leaflet"],
+  [/deck|overview|solution|product|presentation/i, "deck"],
 ];
 
 const BY_TYPE: Record<ResourceType, Topic> = {
@@ -39,8 +61,14 @@ const BY_TYPE: Record<ResourceType, Topic> = {
   Webinars: "play", "How-to guides": "book", Pricing: "price", "Tools and calculators": "price", "Brand assets": "palette", Legal: "legal",
 };
 
-export function topicFor(r: Pick<Resource, "title" | "type">): Topic {
-  return RULES.find(([re]) => re.test(r.title))?.[1] ?? BY_TYPE[r.type];
+/** Topics with a second illustration, used on alternate cards so a row of stories doesn't repeat. */
+const ALTERNATE: Partial<Record<Topic, Topic>> = { trophy: "star", star: "trophy", palette: "frame", papers: "leaflet" };
+
+/** The illustration topic for a resource. Pass a seed to sometimes use the alternate picture. */
+export function topicFor(r: Pick<Resource, "title" | "type">, seed?: number): Topic {
+  const topic = RULES.find(([re]) => re.test(r.title))?.[1] ?? BY_TYPE[r.type];
+  const alt = ALTERNATE[topic];
+  return alt && seed !== undefined && (seed >>> 23) % 2 === 1 ? alt : topic;
 }
 
 const G = { light: "#06af6e", shade: "#069b63", deep: "#04784c", mint: "#3df0a6", elec: "#0ceff6", gold: "#d4af37" };
@@ -259,13 +287,174 @@ const ART: Record<Topic, (id: string) => ReactNode> = {
       <Spark x={166} y={30} s={0.7} /><Spark x={58} y={40} s={0.5} />
     </>
   ),
+  plane: (id) => (
+    <>
+      <path d="M40 112c30-6 52-22 66-44" stroke={G.elec} strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" fill="none" />
+      <Solid id={id} shape={(f) => <path d="M64 70l104-44-30 92-26-28z" fill={f} />} />
+      <path d="M112 90l26-64-48 52z" fill={G.deep} opacity=".55" /><path d="M112 90l-6 26 18-14z" fill={G.shade} />
+      <Spark x={170} y={96} s={0.6} />
+    </>
+  ),
+  checklist: (id) => (
+    <>
+      <Solid id={id} shape={(f) => <rect x="62" y="22" width="80" height="100" rx="10" fill={f} />} />
+      <rect x="88" y="16" width="28" height="14" rx="5" fill={G.deep} />
+      {[44, 66, 88].map((y, i) => <g key={y}><rect x="72" y={y} width="15" height="15" rx="4" fill="#fff" />
+        {i < 2 && <path d={`M75 ${y + 8}l4 4 6-8`} stroke={G.light} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+        <rect x="94" y={y + 5} width={i === 2 ? 24 : 38} height="5" rx="2.5" fill="#fff" opacity=".75" /></g>)}
+      <circle cx="150" cy="100" r="18" fill={`url(#${id}e)`} filter={`url(#${id}sh)`} />
+      <path d="M142 100l6 6 10-11" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  lock: (id) => (
+    <>
+      <circle cx="108" cy="74" r="46" fill={`url(#${id}glow)`} />
+      <path d="M86 62V48a22 22 0 0 1 44 0v14" stroke={G.deep} strokeWidth="11" fill="none" />
+      <path d="M86 60V46a22 22 0 0 1 44 0v14" stroke="#cfd6dc" strokeWidth="9" fill="none" />
+      <Solid id={id} shape={(f) => <rect x="70" y="58" width="76" height="60" rx="12" fill={f} />} />
+      <circle cx="108" cy="84" r="8" fill="#fff" /><rect x="105" y="86" width="6" height="16" rx="3" fill="#fff" />
+      {[0, 1, 2, 3].map((i) => <circle key={i} cx={154 + i * 7} cy="40" r="2.6" fill={G.elec} />)}
+    </>
+  ),
+  refund: (id) => (
+    <>
+      <path d="M150 44a44 44 0 1 0 8 40" stroke={`url(#${id}e)`} strokeWidth="8" fill="none" strokeLinecap="round" />
+      <path d="M158 30l-2 20-18-6z" fill={G.elec} />
+      <Solid id={id} dx={0} dy={5} shape={(f) => <circle cx="114" cy="72" r="28" fill={f} />} />
+      <circle cx="114" cy="72" r="19" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="3" />
+      <path d="M106 72h16M114 64l-8 8 8 8" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  receipt: (id) => (
+    <>
+      <Solid id={id} shape={(f) => <path d="M72 18h72v104l-9-6-9 6-9-6-9 6-9-6-9 6-9-6-9 6z" fill={f} />} />
+      <rect x="84" y="32" width="36" height="6" rx="3" fill="#fff" />
+      {[50, 62, 74, 86].map((y) => <g key={y}><rect x="84" y={y} width="26" height="4" rx="2" fill="#fff" opacity=".6" /><rect x="120" y={y} width="12" height="4" rx="2" fill="#fff" opacity=".9" /></g>)}
+      <rect x="84" y="98" width="48" height="2" fill="#fff" opacity=".5" />
+      <circle cx="156" cy="40" r="15" fill={G.gold} filter={`url(#${id}sh)`} /><circle cx="156" cy="40" r="10" fill="#e9cf73" />
+    </>
+  ),
+  calculator: (id) => (
+    <>
+      <g transform="rotate(-8 108 70)">
+        <Solid id={id} shape={(f) => <rect x="70" y="18" width="76" height="104" rx="12" fill={f} />} />
+        <rect x="80" y="28" width="56" height="22" rx="5" fill="#fff" /><rect x="104" y="35" width="26" height="8" rx="2" fill={G.light} />
+        {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={80 + c * 20} y={58 + r * 20} width="15" height="14" rx="4" fill="#fff" opacity={r === 2 && c === 2 ? 1 : 0.6} />))}
+      </g>
+      <path d="M154 36l10 10M164 36l-10 10" stroke={G.elec} strokeWidth="4" strokeLinecap="round" /><Spark x={56} y={104} s={0.6} />
+    </>
+  ),
+  papers: (id) => (
+    <>
+      <rect x="84" y="30" width="70" height="90" rx="6" fill="#dfe6ea" transform="rotate(10 119 75)" />
+      <rect x="74" y="26" width="70" height="90" rx="6" fill="#fff" stroke="#e3e7ec" transform="rotate(4 109 71)" />
+      <Solid id={id} shape={(f) => <rect x="62" y="22" width="70" height="92" rx="6" fill={f} />} />
+      <rect x="72" y="34" width="40" height="6" rx="3" fill="#fff" />
+      {[50, 60, 70, 80, 90].map((y) => <rect key={y} x="72" y={y} width={y === 90 ? 30 : 50} height="3.5" rx="1.75" fill="#fff" opacity=".6" />)}
+    </>
+  ),
+  leaflet: (id) => (
+    <>
+      <path d="M58 34l34-10v94l-34 10z" fill={G.deep} filter={`url(#${id}sh)`} />
+      <Solid id={id} dx={2} dy={4} shape={(f) => <path d="M92 24l34 10v94l-34-10z" fill={f} />} />
+      <path d="M126 34l34-10v94l-34 10z" fill="#fff" stroke="#e3e7ec" />
+      <circle cx="109" cy="58" r="9" fill="#fff" opacity=".85" />
+      {[80, 90, 100].map((y) => <rect key={y} x="100" y={y} width="18" height="3" rx="1.5" fill="#fff" opacity=".6" />)}
+      {[50, 60, 70, 80].map((y) => <rect key={y} x="134" y={y - 4} width="18" height="3" rx="1.5" fill="#d7ede3" />)}
+    </>
+  ),
+  mic: (id) => (
+    <>
+      <path d="M60 50a18 18 0 0 1 0 36M48 40a32 32 0 0 1 0 56M156 50a18 18 0 0 0 0 36M168 40a32 32 0 0 0 0 56" stroke={G.elec} strokeWidth="3.5" fill="none" strokeLinecap="round" opacity=".8" />
+      <Solid id={id} shape={(f) => <rect x="90" y="18" width="36" height="66" rx="18" fill={f} />} />
+      {[34, 44, 54].map((y) => <rect key={y} x="98" y={y} width="20" height="3" rx="1.5" fill="#fff" opacity=".55" />)}
+      <path d="M80 70a28 28 0 0 0 56 0M108 98v16M92 118h32" stroke={G.deep} strokeWidth="5" fill="none" strokeLinecap="round" />
+    </>
+  ),
+  flag: (id) => (
+    <>
+      <ellipse cx="96" cy="118" rx="46" ry="9" fill={G.shade} opacity=".18" />
+      <path d="M96 116l40-40" stroke={G.elec} strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" />
+      <rect x="70" y="20" width="6" height="98" rx="3" fill={G.deep} />
+      <Solid id={id} shape={(f) => <path d="M76 24c20-8 34 8 54 0s30-4 34-2v42c-4-2-14-6-34 2s-34-8-54 0z" fill={f} />} />
+      <Spark x={160} y={92} s={0.7} c={G.gold} />
+    </>
+  ),
+  bulb: (id) => (
+    <>
+      <circle cx="108" cy="60" r="44" fill={`url(#${id}glow)`} />
+      {[-60, -30, 0, 30, 60].map((a) => <line key={a} x1="108" y1="8" x2="108" y2="16" stroke={G.elec} strokeWidth="3.5" strokeLinecap="round" transform={`rotate(${a} 108 60)`} />)}
+      <Solid id={id} dx={0} dy={4} shape={(f) => <path d="M108 24a32 32 0 0 1 18 58v10H90V82a32 32 0 0 1 18-58z" fill={f} />} />
+      <rect x="92" y="96" width="32" height="8" rx="3" fill="#cfd6dc" /><rect x="96" y="106" width="24" height="8" rx="3" fill="#bcc5cc" />
+      <path d="M100 62l8 10 8-10" stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  question: (id) => (
+    <>
+      <Solid id={id} shape={(f) => <path d="M60 30h96a10 10 0 0 1 10 10v50a10 10 0 0 1-10 10h-56l-22 18v-18H60a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" fill={f} />} />
+      <path d="M96 52a12 12 0 1 1 18 10c-4 2-6 5-6 9" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" />
+      <circle cx="108" cy="84" r="4" fill="#fff" />
+      <circle cx="166" cy="30" r="12" fill={`url(#${id}e)`} filter={`url(#${id}sh)`} />
+    </>
+  ),
+  frame: (id) => (
+    <>
+      <rect x="92" y="30" width="78" height="60" rx="8" fill="#fff" stroke="#e3e7ec" transform="rotate(8 131 60)" />
+      <g transform="rotate(-6 100 72)">
+        <Solid id={id} shape={(f) => <rect x="52" y="36" width="96" height="74" rx="9" fill={f} />} />
+        <rect x="60" y="44" width="80" height="58" rx="5" fill="#fff" />
+        <path d="M62 100l24-26 16 16 12-12 24 22z" fill={G.light} /><circle cx="122" cy="58" r="7" fill={G.gold} />
+      </g>
+      <Spark x={172} y={110} s={0.6} />
+    </>
+  ),
+  vault: (id) => (
+    <>
+      <Solid id={id} shape={(f) => <rect x="56" y="22" width="100" height="94" rx="12" fill={f} />} />
+      <circle cx="106" cy="69" r="30" fill="#fff" opacity=".18" /><circle cx="106" cy="69" r="22" fill="none" stroke="#fff" strokeWidth="5" />
+      {[0, 60, 120, 180, 240, 300].map((a) => <line key={a} x1="106" y1="47" x2="106" y2="40" stroke="#fff" strokeWidth="4" strokeLinecap="round" transform={`rotate(${a} 106 69)`} />)}
+      <circle cx="106" cy="69" r="6" fill="#fff" /><rect x="64" y="40" width="6" height="18" rx="3" fill={G.deep} /><rect x="64" y="80" width="6" height="18" rx="3" fill={G.deep} />
+      <path d="M150 100l12-16 10 8 12-22" stroke={G.elec} strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  feed: (id) => (
+    <>
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${i * 10} ${i * 30})`} opacity={1 - i * 0.18}>
+          <Solid id={id} dx={2} dy={4} gloss={i === 0} shape={(f) => <rect x="56" y="22" width="96" height="24" rx="8" fill={f} />} />
+          <circle cx="70" cy="34" r="6" fill="#fff" /><rect x="82" y="30" width="36" height="4" rx="2" fill="#fff" opacity=".8" />
+          <rect x="82" y="37" width="22" height="3" rx="1.5" fill="#fff" opacity=".5" /><rect x="128" y="31" width="16" height="6" rx="3" fill={i === 1 ? G.gold : "#fff"} />
+        </g>
+      ))}
+      <path d="M176 28v76M170 96l6 10 6-10" stroke={G.elec} strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  trophy: (id) => (
+    <>
+      <circle cx="108" cy="60" r="44" fill={`url(#${id}glow)`} />
+      <path d="M76 36h-14c0 22 12 30 24 30M140 36h14c0 22-12 30-24 30" stroke={G.gold} strokeWidth="6" fill="none" />
+      <Solid id={id} shape={(f) => <path d="M76 26h64v24c0 22-14 36-32 36s-32-14-32-36z" fill={f} />} />
+      <rect x="102" y="86" width="12" height="16" fill={G.deep} />
+      <Solid id={id} dx={2} dy={3} gloss={false} shape={(f) => <rect x="84" y="102" width="48" height="14" rx="4" fill={f} />} />
+      <path d="M108 38l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff" />
+    </>
+  ),
+  knight: (id) => (
+    <>
+      <circle cx="148" cy="40" r="20" fill="#fff" filter={`url(#${id}sh)`} />
+      <text x="148" y="47" textAnchor="middle" fontSize="18" fontWeight="700" fill={G.shade} fontFamily="Arial, sans-serif">VS</text>
+      <Solid id={id} shape={(f) => <path d="M70 116h60l-6-14c10-14 12-34 2-52-10-16-30-24-44-20l4 10-18 18 6 10 14-6c4 4 2 10-4 18l-10 22z" fill={f} />} />
+      <circle cx="96" cy="48" r="4" fill="#fff" />
+      <Solid id={id} dx={2} dy={3} gloss={false} shape={(f) => <rect x="62" y="112" width="76" height="10" rx="4" fill={f} />} />
+    </>
+  ),
 };
 
 /** The illustration for one topic, sized to fill its box. */
-export function TopicArt({ topic, className }: { topic: Topic; className?: string }) {
+export function TopicArt({ topic, className, style }: { topic: Topic; className?: string; style?: CSSProperties }) {
   const id = `ya${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
-    <svg viewBox="0 0 200 140" className={className} aria-hidden focusable="false">
+    <svg viewBox="0 0 200 140" className={className} style={style} aria-hidden focusable="false">
       <Defs id={id} />
       {ART[topic](id)}
     </svg>

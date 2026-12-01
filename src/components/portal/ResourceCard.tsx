@@ -82,7 +82,7 @@ const FORMAT_ICON: Record<ResourceFormat, LucideIcon> = {
   demo: MousePointerClick, link: Link2, zip: FolderArchive, other: File,
 };
 
-export function ResourceCard({ r }: { r: Resource; compact?: boolean }) {
+export function ResourceCard({ r, seed = 0 }: { r: Resource; compact?: boolean; seed?: number }) {
   const { open, busy } = useResourceOpener();
   const fresh = freshness(r);
   const external = !r.managed && !!r.viewUrl;
@@ -96,7 +96,7 @@ export function ResourceCard({ r }: { r: Resource; compact?: boolean }) {
       <button type="button" onClick={() => open(r, "view")} disabled={viewing} title={r.description ?? r.title}
         aria-label={`${external ? "Open" : "View"} ${r.title}. ${meta}`} className="flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0ceff6]">
         <div className="relative aspect-[23/10] w-full overflow-hidden rounded-t-[15px]">
-          <BrandCover resource={r} />
+          <BrandCover resource={r} seed={seed} />
           {fresh && <span className="absolute right-3 top-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground shadow">{fresh}</span>}
           {viewing && <span className="absolute inset-0 flex items-center justify-center bg-white/60"><Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden /></span>}
         </div>
@@ -122,7 +122,7 @@ export function ResourceCard({ r }: { r: Resource; compact?: boolean }) {
 export function ResourceGrid({ items, className }: { items: Resource[]; className?: string }) {
   return (
     <ul className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3", className)}>
-      {items.map((r) => <li key={r.id} className="min-w-0"><ResourceCard r={r} /></li>)}
+      {items.map((r, i) => <li key={r.id} className="min-w-0"><ResourceCard r={r} seed={i} /></li>)}
     </ul>
   );
 }
@@ -143,7 +143,7 @@ export function ResourceCarousel({ items, label }: { items: Resource[]; label: s
       {!edges.start && <button type="button" onClick={() => scroll(-1)} className={cn(arrow, "left-0")} aria-label={`Scroll ${label} left`}><ChevronLeft className="h-5 w-5" /></button>}
       <ul ref={ref} onScroll={update} aria-label={label}
         className="-mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {items.map((r) => <li key={r.id} className="w-[80%] shrink-0 snap-start sm:w-[330px]"><ResourceCard r={r} /></li>)}
+        {items.map((r, i) => <li key={r.id} className="w-[80%] shrink-0 snap-start sm:w-[330px]"><ResourceCard r={r} seed={i} /></li>)}
       </ul>
       {!edges.end && <button type="button" onClick={() => scroll(1)} className={cn(arrow, "right-0")} aria-label={`Scroll ${label} right`}><ChevronRight className="h-5 w-5" /></button>}
     </div>

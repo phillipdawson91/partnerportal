@@ -82,7 +82,7 @@ function EnablementPage() {
                     <AccordionContent className="pb-5">
                       <p className="text-sm text-muted-foreground">{m.summary}</p>
                       <ul className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
-                        {m.resources.map((r) => <li key={r.id} className="min-w-0"><ResourceCard r={r} compact /></li>)}
+                        {m.resources.map((r, i) => <li key={r.id} className="min-w-0"><ResourceCard r={r} seed={i} compact /></li>)}
                       </ul>
                       <div className="mt-4 flex items-center gap-3">
                         <Button variant={complete ? "outline" : "default"} size="sm" onClick={() => mark.mutate({ id: m.id, done: !complete })}>
