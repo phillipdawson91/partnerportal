@@ -32,6 +32,7 @@ Read these first:
 - Feature switches: `src/config/features.ts` and `VITE_FEATURES`. Every nav item and page belongs to a feature; switched-off pages redirect. Launch = resources, enablement, help, refer.
 - Collateral comes from the SharePoint partner library through `api/src/lib/catalog.ts`. Category, product and region are inferred from folder and file names (tested in `api/test/catalog.test.ts`). Anything named DRAFT/INTERNAL/WIP/ARCHIVE is never served. Files are opened only through `GET /api/resources/{id}/link`, which accepts catalogue ids only.
 - Partners are linked by Microsoft **tenant id** in the "Portal Partners" SharePoint list, never by email domain alone.
+- Regional hubs live at `/regions/<us|canada|uk|eu>` (`src/config/regions.ts`); "/regions" sends a partner to their territory. Hub prices come only from `src/config/pricing.ts`; regional material is anything tagged with that region but not all regions.
 - Keep `api/src/lib/types.ts` in step with `src/types/portal.ts`.
 - API needs `npm ci` (lockfile uses legacy peer deps, see `api/.npmrc`).
 

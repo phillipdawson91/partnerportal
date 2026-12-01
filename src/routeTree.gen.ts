@@ -24,6 +24,8 @@ import { Route as PortalReportsRouteImport } from './routes/_portal/reports'
 import { Route as PortalResourcesRouteImport } from './routes/_portal/resources'
 import { Route as PortalRewardsRouteImport } from './routes/_portal/rewards'
 import { Route as PortalTeamRouteImport } from './routes/_portal/team'
+import { Route as PortalRegionsIndexRouteImport } from './routes/_portal/regions.index'
+import { Route as PortalRegionsRegionRouteImport } from './routes/_portal/regions.$region'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -99,6 +101,16 @@ const PortalTeamRoute = PortalTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => PortalRoute,
 } as any)
+const PortalRegionsIndexRoute = PortalRegionsIndexRouteImport.update({
+  id: '/regions/',
+  path: '/regions/',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalRegionsRegionRoute = PortalRegionsRegionRouteImport.update({
+  id: '/regions/$region',
+  path: '/regions/$region',
+  getParentRoute: () => PortalRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -115,6 +127,8 @@ export interface FileRoutesByFullPath {
   '/resources': typeof PortalResourcesRoute
   '/rewards': typeof PortalRewardsRoute
   '/team': typeof PortalTeamRoute
+  '/regions/$region': typeof PortalRegionsRegionRoute
+  '/regions/': typeof PortalRegionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -131,6 +145,8 @@ export interface FileRoutesByTo {
   '/resources': typeof PortalResourcesRoute
   '/rewards': typeof PortalRewardsRoute
   '/team': typeof PortalTeamRoute
+  '/regions/$region': typeof PortalRegionsRegionRoute
+  '/regions': typeof PortalRegionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -149,6 +165,8 @@ export interface FileRoutesById {
   '/_portal/resources': typeof PortalResourcesRoute
   '/_portal/rewards': typeof PortalRewardsRoute
   '/_portal/team': typeof PortalTeamRoute
+  '/_portal/regions/$region': typeof PortalRegionsRegionRoute
+  '/_portal/regions/': typeof PortalRegionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -167,6 +185,8 @@ export interface FileRouteTypes {
     | '/resources'
     | '/rewards'
     | '/team'
+    | '/regions/$region'
+    | '/regions/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -183,6 +203,8 @@ export interface FileRouteTypes {
     | '/resources'
     | '/rewards'
     | '/team'
+    | '/regions/$region'
+    | '/regions'
   id:
     | '__root__'
     | '/'
@@ -200,6 +222,8 @@ export interface FileRouteTypes {
     | '/_portal/resources'
     | '/_portal/rewards'
     | '/_portal/team'
+    | '/_portal/regions/$region'
+    | '/_portal/regions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -314,6 +338,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalTeamRouteImport
       parentRoute: typeof PortalRoute
     }
+    '/_portal/regions/': {
+      id: '/_portal/regions/'
+      path: '/regions'
+      fullPath: '/regions/'
+      preLoaderRoute: typeof PortalRegionsIndexRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/regions/$region': {
+      id: '/_portal/regions/$region'
+      path: '/regions/$region'
+      fullPath: '/regions/$region'
+      preLoaderRoute: typeof PortalRegionsRegionRouteImport
+      parentRoute: typeof PortalRoute
+    }
   }
 }
 
@@ -331,6 +369,8 @@ interface PortalRouteChildren {
   PortalResourcesRoute: typeof PortalResourcesRoute
   PortalRewardsRoute: typeof PortalRewardsRoute
   PortalTeamRoute: typeof PortalTeamRoute
+  PortalRegionsRegionRoute: typeof PortalRegionsRegionRoute
+  PortalRegionsIndexRoute: typeof PortalRegionsIndexRoute
 }
 
 const PortalRouteChildren: PortalRouteChildren = {
@@ -347,6 +387,8 @@ const PortalRouteChildren: PortalRouteChildren = {
   PortalResourcesRoute: PortalResourcesRoute,
   PortalRewardsRoute: PortalRewardsRoute,
   PortalTeamRoute: PortalTeamRoute,
+  PortalRegionsRegionRoute: PortalRegionsRegionRoute,
+  PortalRegionsIndexRoute: PortalRegionsIndexRoute,
 }
 
 const PortalRouteWithChildren =

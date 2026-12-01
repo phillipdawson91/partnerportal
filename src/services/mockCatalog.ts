@@ -66,6 +66,19 @@ export function createMockCatalog(): { resources: Resource[]; modules: Enablemen
     res("Product videos", "Brand assets", "video", "Short product videos for websites and events."),
     res("Partner agreement (UK, 2026)", "Legal", "pdf", "Current partner programme terms for Yavrio Ltd.", { regions: ["UK", "EU", "Singapore"], added: "2026-10-23" }),
     res("Partner agreement (US, 2026)", "Legal", "pdf", "Current partner programme terms for Yavrio Inc.", { regions: ["US", "Canada"], added: "2026-10-23" }),
+    // US and Canada material, mirroring the real Portal Library.
+    res("Yavrio Treasury Connect Price List - US", "Pricing", "pdf", "Enhanced Treasury Connection tiers for US banks, in USD.", { regions: ["US"], erp: BC, added: "2026-05-28" }),
+    res("Yavrio F&O US Price List", "Pricing", "pdf", "Pricing for Finance & Operations customers in the US.", { regions: ["US"], erp: FO }),
+    res("Yavrio BC Price List - Canada", "Pricing", "pdf", "Business Central tiers in CAD.", { regions: ["Canada"], erp: BC }),
+    res("Yavrio F&O Price List - Canada", "Pricing", "pdf", "Finance & Operations pricing in CAD.", { regions: ["Canada"], erp: FO }),
+    res("Solution overview - Canada", "Sales and product info", "deck", "The Yavrio story for Canadian prospects.", { regions: ["Canada"], added: "2026-02-12" }),
+    res("Direct Debits (PAD) in Canada", "Sales and product info", "pdf", "Pre-authorised debits collected and reconciled inside Business Central.", { regions: ["Canada"], erp: BC, added: "2026-09-01" }),
+    res("Partner battlecard - Yavrio vs USTPay", "Sales plays", "pdf", "Card acceptance in the US: where Yavrio wins.", { regions: ["US"], erp: BC, added: "2026-07-21" }),
+    res("Partner battlecard - Yavrio vs iSolutions", "Sales plays", "pdf", "Cards, ACH and receivables in the US.", { regions: ["US"], added: "2026-07-21" }),
+    res("How to send US domestic payments", "How-to guides", "pdf", "ACH and wire payments from Business Central.", { regions: ["US"], erp: BC }),
+    res("JPM Premium Treasury - user guide", "How-to guides", "doc", "Set up an Enhanced Treasury Connection with J.P. Morgan.", { regions: ["US"], erp: BC }),
+    res("Wells Fargo Premium Treasury Connection and payments - user guide", "How-to guides", "doc", "Set up and pay through Wells Fargo.", { regions: ["US"], erp: BC, added: "2026-02-02" }),
+    res("Cards onboarding (US)", "How-to guides", "doc", "What a US merchant needs to start taking cards.", { regions: ["US"], erp: BC, added: "2026-06-25" }),
   ];
   const byTitle = (t: string) => resources.find((r) => r.title === t)!;
   const modules: EnablementModule[] = [

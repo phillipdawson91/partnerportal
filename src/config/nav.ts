@@ -1,6 +1,6 @@
 import {
   BarChart3, BookOpen, FileSignature, GraduationCap, HelpCircle, Home, LineChart, ListChecks,
-  Map as MapIcon, Send, Users,
+  Map as MapIcon, MapPin, Send, Users,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { BipIcon } from "@/components/portal/Bips";
@@ -13,7 +13,7 @@ export type NavIcon = ComponentType<{ className?: string }>;
 /** Every in-app page the sidebar can link to. */
 export type InternalPath =
   | "/home" | "/journey" | "/referrals" | "/earnings" | "/reports" | "/rewards"
-  | "/resources" | "/enablement" | "/agreement" | "/team" | "/help" | "/admin";
+  | "/resources" | "/regions" | "/enablement" | "/agreement" | "/team" | "/help" | "/admin";
 
 export type NavItem =
   | { title: string; url: InternalPath; icon: NavIcon; feature: Feature; external?: false }
@@ -32,6 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   { title: "Reports", url: "/reports", icon: BarChart3, feature: "reports" },
   { title: "Bip Rewards", url: "/rewards", icon: BipIcon, feature: "rewards" },
   { title: "Resources", url: "/resources", icon: BookOpen, feature: "resources" },
+  { title: "Your region", url: "/regions", icon: MapPin, feature: "regions" },
   { title: "Enablement", url: "/enablement", icon: GraduationCap, feature: "enablement" },
   { title: "Our agreement", url: "/agreement", icon: FileSignature, feature: "agreement" },
   { title: "Team", url: "/team", icon: Users, feature: "team" },

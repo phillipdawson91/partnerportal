@@ -1,16 +1,16 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState, ErrorState, PageHeader } from "@/components/portal/states";
-import { ResourceCarousel, ResourceGrid } from "@/components/portal/ResourceCard";
-import { DarkDeckBackdrop } from "@/components/portal/BrandCover";
+import { ResourceGrid } from "@/components/portal/ResourceCard";
+import { DeckPanel } from "@/components/portal/DeckPanel";
 import { q } from "@/services/queries";
-import type { Erp, Region, Resource, ResourceType } from "@/types/portal";
+import type { Erp, Region, ResourceType } from "@/types/portal";
 import { ERPS, REGIONS, RESOURCE_TYPES } from "@/config/resources";
 import { NO_FILTERS, byRecency, countByType, freshness, groupByType, hasFilters, matchesFilters, type ResourceFilters } from "@/lib/resources";
 import { cn } from "@/lib/utils";
@@ -86,34 +86,6 @@ function Resources() {
         </div>
       )}
     </>
-  );
-}
-
-/** A collapsible "Yavrio Dark Deck" panel holding a sideways-scrolling row of cards. */
-function DeckPanel({ title, items, defaultOpen = false, onSeeAll }: { title: string; items: Resource[]; defaultOpen?: boolean; onSeeAll?: () => void }) {
-  const [open, setOpen] = useState(defaultOpen);
-  const id = `panel-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-  return (
-    <section aria-labelledby={`${id}-h`} className={cn("relative overflow-hidden rounded-[15px] transition-colors", open ? "bg-[#2e2e2e] text-white" : "bg-transparent")}>
-      {open && <DarkDeckBackdrop />}
-      <div className="relative flex items-center justify-between gap-3 px-4 py-4 md:px-6">
-        <h2 id={`${id}-h`} className="text-lg font-bold tracking-tight md:text-xl">
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="inline-flex items-center gap-2.5 text-left">
-            {title}
-            <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums", open ? "bg-white/10 text-white/80" : "bg-muted text-muted-foreground")}>{items.length}</span>
-            <ChevronDown className={cn("h-5 w-5 transition-transform", open && "rotate-180")} aria-hidden />
-          </button>
-        </h2>
-        {open && onSeeAll && items.length > 3 && (
-          <Button variant="ghost" size="sm" className="shrink-0 text-white/80 hover:bg-white/10 hover:text-white" onClick={onSeeAll}>See all</Button>
-        )}
-      </div>
-      {open && (
-        <div id={id} className="relative px-4 pb-6 md:px-2">
-          <ResourceCarousel items={items} label={title} />
-        </div>
-      )}
-    </section>
   );
 }
 

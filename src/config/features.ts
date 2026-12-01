@@ -9,15 +9,15 @@ import type { InternalPath } from "./nav";
  */
 export type Feature =
   | "home" | "journey" | "refer" | "referrals" | "earnings" | "reports" | "rewards"
-  | "resources" | "enablement" | "agreement" | "team" | "help" | "chat" | "admin";
+  | "resources" | "regions" | "enablement" | "agreement" | "team" | "help" | "chat" | "admin";
 
 export const ALL_FEATURES: Feature[] = [
   "home", "journey", "refer", "referrals", "earnings", "reports", "rewards",
-  "resources", "enablement", "agreement", "team", "help", "chat", "admin",
+  "resources", "regions", "enablement", "agreement", "team", "help", "chat", "admin",
 ];
 
 /** The first public launch: collateral, enablement and help only. */
-export const LAUNCH_FEATURES: Feature[] = ["resources", "enablement", "help", "refer"];
+export const LAUNCH_FEATURES: Feature[] = ["resources", "regions", "enablement", "help", "refer"];
 
 export function parseFeatures(raw: string | undefined): Set<Feature> {
   const value = (raw ?? "all").trim().toLowerCase();
@@ -35,7 +35,7 @@ export const isOn = (f: Feature) => FEATURES.has(f);
 /** Which feature owns each in-app page. Pages not listed are always on. */
 export const PAGE_FEATURE: Record<InternalPath, Feature> = {
   "/home": "home", "/journey": "journey", "/referrals": "referrals", "/earnings": "earnings", "/reports": "reports",
-  "/rewards": "rewards", "/resources": "resources", "/enablement": "enablement", "/agreement": "agreement",
+  "/rewards": "rewards", "/resources": "resources", "/regions": "regions", "/enablement": "enablement", "/agreement": "agreement",
   "/team": "team", "/help": "help", "/admin": "admin",
 };
 

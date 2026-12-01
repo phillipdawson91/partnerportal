@@ -13,8 +13,8 @@ describe("feature switches", () => {
 
   it("launch mode is the collateral hub: resources, enablement, help and the external referral link", () => {
     const launch = parseFeatures("launch");
-    expect([...launch].sort()).toEqual(["enablement", "help", "refer", "resources"]);
-    expect(visibleNavItems(launch).map((i) => i.title)).toEqual(["Refer a customer", "Resources", "Enablement", "Help"]);
+    expect([...launch].sort()).toEqual(["enablement", "help", "refer", "regions", "resources"]);
+    expect(visibleNavItems(launch).map((i) => i.title)).toEqual(["Refer a customer", "Resources", "Your region", "Enablement", "Help"]);
   });
 
   it("ignores unknown names and never ships without resources", () => {
@@ -27,6 +27,8 @@ describe("feature switches", () => {
     expect(featureForPath("/referrals/REF-1", launch)?.on).toBe(false);
     expect(featureForPath("/resources", launch)?.on).toBe(true);
     expect(featureForPath("/refer", launch)).toBeNull();
+    expect(featureForPath("/regions/canada", launch)?.on).toBe(true);
+    expect(featureForPath("/regions/us", parseFeatures("resources"))?.on).toBe(false);
     expect(landingPath(false, launch)).toBe("/resources");
     expect(landingPath(true, launch)).toBe("/resources");
   });
