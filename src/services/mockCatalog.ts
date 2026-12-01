@@ -1,7 +1,6 @@
 // Demo catalogue. Titles mirror the real "Partner Portal Assets" library in SharePoint so the
 // demo looks like the launch. Files are not bundled: in demo mode, opening one shows a notice.
 import type { EnablementModule, Erp, Region, Resource, ResourceFormat, ResourceType } from "@/types/portal";
-import { TYPE_THUMBNAILS } from "@/config/resources";
 
 const ALL_ERP: Erp[] = ["Business Central", "Finance & Operations"];
 const BC: Erp[] = ["Business Central"];
@@ -19,7 +18,8 @@ function res(
   return {
     id, title, type, format, description,
     erp: opts.erp ?? ALL_ERP, regions: opts.regions ?? EVERYWHERE,
-    thumbnailUrl: TYPE_THUMBNAILS[type],
+    // Real previews come from SharePoint; the demo shows branded Light Deck covers.
+    thumbnailUrl: "",
     viewUrl: opts.url ?? "", downloadUrl: demo ? null : "",
     addedOn: opts.added ?? "2026-03-02", updatedOn: opts.updated ?? opts.added ?? "2026-03-02",
     featured: opts.featured ?? false, managed: !opts.url,

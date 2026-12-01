@@ -1,13 +1,16 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import { Download, ExternalLink, Eye, FileText, Loader2 } from "lucide-react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ChevronLeft, ChevronRight, Download, ExternalLink, Eye, File, FileSpreadsheet, FileText, Film, FolderArchive,
+  Image as ImageIcon, Link2, Loader2, MousePointerClick, Presentation, type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Pill } from "@/components/portal/states";
-import { FORMAT_LABEL, TYPE_THUMBNAILS } from "@/config/resources";
+import { BrandCover } from "@/components/portal/BrandCover";
+import { FORMAT_LABEL } from "@/config/resources";
 import { erpShort, freshness, regionLabel } from "@/lib/resources";
 import { friendlyMessage, portalApi } from "@/services/portalApi";
-import type { Resource, ResourceLinkKind } from "@/types/portal";
+import type { Resource, ResourceFormat, ResourceLinkKind } from "@/types/portal";
 import { cn } from "@/lib/utils";
 
 // ---- opening files ----
@@ -74,34 +77,46 @@ export function useResourceOpener(): Opener {
 
 // ---- card ----
 
+const FORMAT_ICON: Record<ResourceFormat, LucideIcon> = {
+  pdf: FileText, deck: Presentation, doc: FileText, sheet: FileSpreadsheet, video: Film, image: ImageIcon,
+  demo: MousePointerClick, link: Link2, zip: FolderArchive, other: File,
+};
+
+/** The document's own cover (SharePoint preview), or a Light Deck cover when there is none. */
+function Cover({ r }: { r: Resource }) {
+  const [failed, setFailed] = useState(false);
+  if (!r.thumbnailUrl || failed) return <BrandCover type={r.type} />;
+  return (
+    <img src={r.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)}
+      className="h-full w-full bg-white object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]" />
+  );
+}
+
 export function ResourceCard({ r, compact = false }: { r: Resource; compact?: boolean }) {
   const { open, busy } = useResourceOpener();
   const fresh = freshness(r);
   const external = !r.managed && !!r.viewUrl;
   const viewing = busy === `${r.id}:view`;
   const downloading = busy === `${r.id}:download`;
+  const Icon = FORMAT_ICON[r.format ?? "other"];
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-soft transition-shadow hover:shadow-md">
-      {!compact && (
-        <button type="button" onClick={() => open(r, "view")} className="relative block" aria-hidden="true" tabIndex={-1}>
-          <img src={r.thumbnailUrl || TYPE_THUMBNAILS[r.type]} alt="" loading="lazy" referrerPolicy="no-referrer"
-            onError={(e) => { e.currentTarget.src = TYPE_THUMBNAILS[r.type]; }}
-            className="aspect-video w-full bg-muted object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
-          {fresh && <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground shadow">{fresh}</span>}
-        </button>
-      )}
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Pill>{r.type}</Pill>
-          {compact && fresh && <Pill tone="good">{fresh}</Pill>}
-        </div>
-        <h3 className="mt-2 font-semibold leading-snug">{r.title}</h3>
-        {r.description && <p className="mt-1 line-clamp-2 text-[13px] text-muted-foreground">{r.description}</p>}
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span className="min-w-0 truncate">{[r.format && FORMAT_LABEL[r.format], r.erp.map(erpShort).join(" and "), regionLabel(r.regions)].filter(Boolean).join(" · ")}</span>
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[15px] bg-card text-card-foreground shadow-[0_10px_28px_-14px_rgba(0,0,0,0.45)] ring-1 ring-black/5 transition-shadow hover:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.55)]">
+      <button type="button" onClick={() => open(r, "view")} aria-hidden="true" tabIndex={-1}
+        className={cn("relative block w-full overflow-hidden bg-[#f0f2f5]", compact ? "aspect-[2/1]" : "aspect-[16/10]")}>
+        <Cover r={r} />
+        {fresh && <span className="absolute right-3 top-3 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground shadow">{fresh}</span>}
+      </button>
+      {/* Charcoal title bar, as on Yavrio's own collateral cards. */}
+      <div className="flex min-h-14 items-center gap-2.5 bg-[#2e2e2e] px-4 py-3 text-white">
+        <Icon className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
+        <h3 className="line-clamp-2 min-w-0 text-[15px] font-semibold leading-snug">{r.title}</h3>
+      </div>
+      <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
+        {!compact && r.description && <p className="line-clamp-2 text-[13px] text-muted-foreground">{r.description}</p>}
+        <p className={cn("truncate text-xs text-muted-foreground", !compact && r.description && "mt-1.5")}>
+          {[r.format && FORMAT_LABEL[r.format], r.erp.map(erpShort).join(" and "), regionLabel(r.regions)].filter(Boolean).join(" · ")}
         </p>
-        <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        <div className="mt-auto flex flex-wrap gap-2 pt-3">
           <Button size="sm" onClick={() => open(r, "view")} disabled={viewing} aria-label={`${external ? "Open" : "View"} ${r.title}`}>
             {viewing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : external ? <ExternalLink className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
             {external ? "Open" : "View"}
@@ -119,8 +134,31 @@ export function ResourceCard({ r, compact = false }: { r: Resource; compact?: bo
 
 export function ResourceGrid({ items, className }: { items: Resource[]; className?: string }) {
   return (
-    <ul className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", className)}>
+    <ul className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {items.map((r) => <li key={r.id} className="min-w-0"><ResourceCard r={r} /></li>)}
     </ul>
+  );
+}
+
+/** Sideways-scrolling row of cards with arrow buttons on larger screens. */
+export function ResourceCarousel({ items, label }: { items: Resource[]; label: string }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  const update = useCallback(() => {
+    const el = ref.current; if (!el) return;
+    setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+  }, []);
+  useEffect(() => { update(); }, [update, items.length]);
+  const scroll = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: "smooth" });
+  const arrow = "absolute top-[38%] z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#2e2e2e]/90 text-white shadow-lg ring-1 ring-white/15 transition hover:bg-[#2e2e2e] md:flex";
+  return (
+    <div className="relative">
+      {!edges.start && <button type="button" onClick={() => scroll(-1)} className={cn(arrow, "-left-2")} aria-label={`Scroll ${label} left`}><ChevronLeft className="h-5 w-5" /></button>}
+      <ul ref={ref} onScroll={update} aria-label={label}
+        className="-mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {items.map((r) => <li key={r.id} className="w-[78%] shrink-0 snap-start sm:w-[300px]"><ResourceCard r={r} /></li>)}
+      </ul>
+      {!edges.end && <button type="button" onClick={() => scroll(1)} className={cn(arrow, "-right-2")} aria-label={`Scroll ${label} right`}><ChevronRight className="h-5 w-5" /></button>}
+    </div>
   );
 }

@@ -8,13 +8,6 @@ export const RESOURCE_TYPES: ResourceType[] = [
 export const REGIONS: Region[] = ["UK", "EU", "US", "Canada", "Singapore"];
 export const ERPS: Erp[] = ["Business Central", "Finance & Operations"];
 
-/** Fallback card images, used when SharePoint has no thumbnail for a file. */
-export const TYPE_THUMBNAILS: Record<ResourceType, string> = {
-  "Sales and product info": "/thumbnails/sales.jpg", "Sales plays": "/thumbnails/sales.jpg", "Customer stories": "/thumbnails/sales.jpg",
-  "Interactive demos": "/thumbnails/demo.jpg", Webinars: "/thumbnails/demo.jpg",
-  "How-to guides": "/thumbnails/guide.jpg", Pricing: "/thumbnails/pricing.jpg", "Tools and calculators": "/thumbnails/pricing.jpg",
-  "Brand assets": "/thumbnails/brand.jpg", Legal: "/thumbnails/guide.jpg",
-};
 
 export const FORMAT_LABEL: Record<ResourceFormat, string> = {
   pdf: "PDF", deck: "Slides", doc: "Document", sheet: "Spreadsheet", video: "Video", image: "Image",

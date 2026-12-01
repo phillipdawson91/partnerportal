@@ -84,7 +84,7 @@
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 0.9375rem; /* 15px, brand guidelines 1.9 */
   --brand-font: "Century Gothic", "TeX Gyre Adventor", "Questrial", Arial, sans-serif;
   --background: oklch(0.957 0.004 264.5);       /* Off-white #F0F2F5 */
   --foreground: oklch(0.297 0 0);               /* Charcoal #2E2E2E */

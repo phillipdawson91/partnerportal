@@ -22,7 +22,7 @@ const file = (id: string, name: string, extra: Record<string, unknown> = {}) => 
 const folder = (id: string, name: string) => ({ id, name, webUrl: "", createdDateTime: "", lastModifiedDateTime: "", folder: { childCount: 1 } });
 const TREE: Record<string, unknown[]> = {
   root: [folder("f-sales", "1. Sales & Product Information"), folder("f-pricing", "3. Pricing & Commercials"), folder("f-draft", "CARDS DRAFT"), folder("f-en", "Enablement"), file("x-int", "[INTERNAL!] Competitor notes.pdf")],
-  "f-sales": [file("i-deck", "1. Yavrio Solution Deck.pdf", { listItem: { fields: { PortalFeatured: true, PortalDescription: "Start here" } } }), file("i-demo", "Bank feeds demo.url")],
+  "f-sales": [file("i-deck", "1. Yavrio Solution Deck.pdf", { thumbnails: [{ large: { url: "https://yavrio.sharepoint.com/thumb/large/i-deck" }, medium: { url: "https://yavrio.sharepoint.com/thumb/medium/i-deck" } }], listItem: { fields: { PortalFeatured: true, PortalDescription: "Start here" } } }), file("i-demo", "Bank feeds demo.url")],
   "f-pricing": [folder("f-us", "US Pricing")],
   "f-us": [file("i-us", "Yavrio BC Pricing.pdf")],
   "f-draft": [file("i-secret", "Unreleased cards.pdf")],
@@ -119,7 +119,7 @@ describe("resources", () => {
     const r = await call("resourcesManifest", req(await token(PARTNER_T)));
     const byTitle = Object.fromEntries((r.jsonBody as any[]).map((x) => [x.title, x]));
     expect(Object.keys(byTitle).sort()).toEqual(["Bank feeds demo", "Yavrio BC Pricing", "Yavrio Solution Deck"]);
-    expect(byTitle["Yavrio Solution Deck"]).toMatchObject({ type: "Sales and product info", featured: true, description: "Start here", managed: true });
+    expect(byTitle["Yavrio Solution Deck"]).toMatchObject({ type: "Sales and product info", featured: true, description: "Start here", managed: true, thumbnailUrl: "https://yavrio.sharepoint.com/thumb/large/i-deck" });
     expect(byTitle["Yavrio BC Pricing"]).toMatchObject({ type: "Pricing", regions: ["US"], erp: ["Business Central"] });
     expect(byTitle["Bank feeds demo"]).toMatchObject({ type: "Interactive demos", format: "demo", viewUrl: "https://app.arcade.software/share/demo1", downloadUrl: null });
     expect(JSON.stringify(r.jsonBody)).not.toContain("driveItemId");

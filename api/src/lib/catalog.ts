@@ -129,14 +129,14 @@ interface DriveItem {
   id: string; name: string; size?: number; webUrl: string;
   createdDateTime: string; lastModifiedDateTime: string;
   folder?: { childCount: number }; file?: { mimeType: string };
-  thumbnails?: { medium?: { url: string } }[];
+  thumbnails?: { large?: { url: string }; medium?: { url: string } }[];
   listItem?: { fields?: Record<string, unknown> };
 }
 
 export interface CatalogEntry extends Resource { driveItemId: string; webUrl: string }
 export interface Catalog { resources: CatalogEntry[]; modules: EnablementModule[]; byId: Map<string, CatalogEntry> }
 
-const SELECT = "$select=id,name,size,webUrl,createdDateTime,lastModifiedDateTime,folder,file&$expand=thumbnails($select=medium),listItem($expand=fields)&$top=200";
+const SELECT = "$select=id,name,size,webUrl,createdDateTime,lastModifiedDateTime,folder,file&$expand=thumbnails($select=large,medium),listItem($expand=fields)&$top=200";
 const children = (itemPath: string) => graphAll<DriveItem>(`/drives/${config.resourceDriveId}/${itemPath}/children?${SELECT}`, 2000);
 
 const field = (f: Record<string, unknown> | undefined, k: string) => f?.[k];
@@ -165,7 +165,8 @@ async function toEntry(item: DriveItem, folders: string[]): Promise<CatalogEntry
     erp: erp.length ? erp : inferErp(folders, item.name),
     regions: regions.length ? regions : inferRegions(folders, item.name),
     format,
-    thumbnailUrl: item.thumbnails?.[0]?.medium?.url ?? "",
+    // The document's own cover / first page, at a size that stays sharp on a card.
+    thumbnailUrl: item.thumbnails?.[0]?.large?.url ?? item.thumbnails?.[0]?.medium?.url ?? "",
     viewUrl: external ?? "",
     downloadUrl: external ? null : "",
     managed: !external,

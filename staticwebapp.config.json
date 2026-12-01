@@ -3,7 +3,7 @@
   "platform": { "apiRuntime": "node:20" },
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/api/*", "/assets/*", "/thumbnails/*", "/*.{png,jpg,jpeg,gif,svg,ico,css,js,json,webmanifest,txt,woff,woff2}"]
+    "exclude": ["/api/*", "/assets/*", "/*.{png,jpg,jpeg,gif,svg,ico,css,js,json,webmanifest,txt,woff,woff2}"]
   },
   "routes": [
     { "route": "/assets/*", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
