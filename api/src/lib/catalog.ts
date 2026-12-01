@@ -39,14 +39,23 @@ const TYPE_RULES: [RegExp, ResourceType][] = [
   [/sales|product|presentation|information|brochure|deck|overview|one[ -]?pager|value prop/, "Sales and product info"],
 ];
 
-/** File name first (strongest signal), then folders from the nearest upwards. */
+const GENERIC: ResourceType = "Sales and product info";
+const match = (name: string, rules: [RegExp, ResourceType][]) => rules.find(([re]) => re.test(normalise(name)))?.[1];
+
+/**
+ * Specific signals in the file name win ("...Success Story.pdf" is a customer story wherever it sits).
+ * Otherwise the nearest folder decides. The generic "sales / product / deck" match on a file name
+ * comes last, so "Add Payment Links to Sales Invoices" in How-to guides stays a how-to guide.
+ */
 export function inferType(folders: string[], fileName: string): ResourceType {
-  for (const name of [fileName, ...[...folders].reverse()]) {
-    const n = normalise(name);
-    const hit = TYPE_RULES.find(([re]) => re.test(n));
-    if (hit) return hit[1];
+  const specific = TYPE_RULES.filter(([, t]) => t !== GENERIC);
+  const fromName = match(fileName, specific);
+  if (fromName) return fromName;
+  for (const folder of [...folders].reverse()) {
+    const hit = match(folder, TYPE_RULES);
+    if (hit) return hit;
   }
-  return "Sales and product info";
+  return GENERIC;
 }
 
 export function inferErp(folders: string[], fileName: string): Erp[] {

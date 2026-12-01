@@ -20,6 +20,10 @@ describe("catalogue rules on the real library", () => {
     expect(inferType(["Business Central", "4. Brand Assets"], "Logo pack.zip")).toBe("Brand assets");
     expect(inferType(["Tools"], "yavrio-roi-calculator-portable.html")).toBe("Tools and calculators");
     expect(inferType(["Legal"], "Yavrio Ltd Partner Agreement -2026 v1.3.pdf")).toBe("Legal");
+    // Generic words in a file name do not override the folder (found on the real library).
+    expect(inferType(["All regions", "How-to guides", "Business Central"], "Add Payment Links to Sales Invoices.docx")).toBe("How-to guides");
+    expect(inferType(["All regions", "Brand assets", "Yavrio Backgrounds and Banners"], "Yavrio Dark Deck Title Card.png")).toBe("Brand assets");
+    expect(inferType(["Misc"], "Yavrio Product Overview.pdf")).toBe("Sales and product info");
   });
 
   it("works out the Dynamics product from the folder path", () => {
