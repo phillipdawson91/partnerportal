@@ -3,10 +3,11 @@
   "platform": { "apiRuntime": "node:20" },
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/api/*", "/assets/*", "/*.{png,jpg,jpeg,gif,svg,ico,css,js,json,webmanifest,txt,woff,woff2}"]
+    "exclude": ["/api/*", "/assets/*", "/fonts/*", "/*.{png,jpg,jpeg,gif,svg,ico,css,js,json,webmanifest,txt,woff,woff2}"]
   },
   "routes": [
     { "route": "/assets/*", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "route": "/fonts/*", "headers": { "cache-control": "public, max-age=2592000" } },
     { "route": "/index.html", "headers": { "cache-control": "no-cache" } },
     { "route": "/push-sw.js", "headers": { "cache-control": "no-cache", "service-worker-allowed": "/" } }
   ],
@@ -17,6 +18,6 @@
     "X-Frame-Options": "DENY",
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-    "Content-Security-Policy": "default-src 'self'; script-src 'self' {{SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://login.microsoftonline.com https://*.sharepoint.com; frame-src 'self' https://login.microsoftonline.com https://*.sharepoint.com https://app.arcade.software https://www.youtube-nocookie.com https://player.vimeo.com https://web.microsoftstream.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com"
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' {{SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://login.microsoftonline.com https://*.sharepoint.com; frame-src 'self' https://login.microsoftonline.com https://*.sharepoint.com https://app.arcade.software https://www.youtube-nocookie.com https://player.vimeo.com https://web.microsoftstream.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com"
   }
 }

@@ -14,7 +14,8 @@ describe("feature switches", () => {
   it("launch mode is the collateral hub: resources, enablement, help and the external referral link", () => {
     const launch = parseFeatures("launch");
     expect([...launch].sort()).toEqual(["enablement", "help", "refer", "regions", "resources"]);
-    expect(visibleNavItems(launch).map((i) => i.title)).toEqual(["Refer a customer", "Resources", "Your region", "Enablement", "Help"]);
+    expect(visibleNavItems(launch).map((i) => i.title)).toEqual(["Home", "Refer a customer", "Library", "Enablement", "Help"]);
+    expect(visibleNavItems(launch)[0]!.url).toBe("/regions");
   });
 
   it("ignores unknown names and never ships without resources", () => {
@@ -29,12 +30,14 @@ describe("feature switches", () => {
     expect(featureForPath("/refer", launch)).toBeNull();
     expect(featureForPath("/regions/canada", launch)?.on).toBe(true);
     expect(featureForPath("/regions/us", parseFeatures("resources"))?.on).toBe(false);
-    expect(landingPath(false, launch)).toBe("/resources");
-    expect(landingPath(true, launch)).toBe("/resources");
+    expect(landingPath(false, launch)).toBe("/regions");
+    expect(landingPath(true, launch)).toBe("/regions");
+    expect(landingPath(false, parseFeatures("resources"))).toBe("/resources");
   });
 
-  it("keeps the original landing pages when everything is on", () => {
+  it("keeps the original landing pages and labels when everything is on", () => {
     const all = parseFeatures("all");
+    expect(visibleNavItems(all).find((i) => i.url === "/regions")?.title).toBe("Your region");
     expect(landingPath(false, all)).toBe("/home");
     expect(landingPath(true, all)).toBe("/admin");
   });

@@ -1,14 +1,16 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, Globe2, Landmark, Mail, MapPin, Phone } from "lucide-react";
+import { CalendarClock, Globe2, GraduationCap, Landmark, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 import { ErrorState, ListSkeleton, Panel } from "@/components/portal/states";
 import { DeckPanel } from "@/components/portal/DeckPanel";
 import { DarkDeckBackdrop } from "@/components/portal/BrandCover";
 import { usePortal } from "@/components/portal/usePortal";
 import { REGION_HUBS, hubBySlug, hubForTerritory, type RegionHub } from "@/config/regions";
+import { isOn } from "@/config/features";
 import { ADD_ONS } from "@/config/pricing";
 import { byRecency } from "@/lib/resources";
 import { fromPrices, isGlobal, isRegional, tierRows } from "@/lib/regions";
@@ -50,30 +52,24 @@ function RegionPage() {
         <div className="space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-72 rounded-[15px]" />)}</div>
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="min-w-0 space-y-4">
-            {hub.market && <PricingTiers hub={hub} />}
-            {of(["Pricing"]).length > 0 && <DeckPanel title={`Price lists for ${hub.theName}`} items={of(["Pricing"])} defaultOpen intro={`List prices in ${hub.currency}. Always share the latest version from here.`} />}
+          <div className="min-w-0 space-y-3">
+            {of(["Pricing"]).length > 0 && <DeckPanel title={`Price lists for ${hub.theName}`} items={of(["Pricing"])} defaultOpen rememberAs={`hub:${hub.slug}:prices`} intro={`List prices in ${hub.currency}. Always share the latest version from here.`} />}
+            {hub.market && <DeckPanel title="Pricing tiers" defaultOpen rememberAs={`hub:${hub.slug}:tiers`}><PricingTiers hub={hub} /></DeckPanel>}
             {of(["Sales and product info", "Sales plays", "Customer stories"]).length > 0 && (
-              <DeckPanel title={`Selling ${hub.inName}`} items={of(["Sales and product info", "Sales plays", "Customer stories"])} defaultOpen
+              <DeckPanel title={`Selling ${hub.inName}`} items={of(["Sales and product info", "Sales plays", "Customer stories"])} defaultOpen rememberAs={`hub:${hub.slug}:selling`}
                 intro="Decks, battlecards and stories made for this market." />
             )}
-            {of(["How-to guides"]).length > 0 && <DeckPanel title="Setup guides for local banks and payment types" items={of(["How-to guides"])} defaultOpen={false} />}
-            {of(["Legal"]).length > 0 && <DeckPanel title="Partner agreement" items={of(["Legal"])} />}
-            {demos.length > 0 && <DeckPanel title="Demos and tools" items={demos} />}
-            {essentials.length > 0 && <DeckPanel title="Essentials for every region" items={essentials} />}
+            {of(["How-to guides"]).length > 0 && <DeckPanel title="Setup guides for local banks and payment types" items={of(["How-to guides"])} rememberAs={`hub:${hub.slug}:guides`} />}
+            {of(["Legal"]).length > 0 && <DeckPanel title="Partner agreement" items={of(["Legal"])} rememberAs={`hub:${hub.slug}:legal`} />}
+            {demos.length > 0 && <DeckPanel title="Demos and tools" items={demos} rememberAs={`hub:${hub.slug}:demos`} intro="Use the link button on a card to copy a demo link for a customer." />}
+            {essentials.length > 0 && <DeckPanel title="Essentials for every region" items={essentials} featured rememberAs={`hub:${hub.slug}:essentials`} />}
             {regional.length === 0 && (
-              <Panel><p className="text-sm text-muted-foreground">Nothing has been made specifically for {hub.theName} yet. Everything in <Link to="/resources" className="font-semibold text-primary hover:underline">Resources</Link> applies here too.</p></Panel>
+              <Panel><p className="text-sm text-muted-foreground">Nothing has been made specifically for {hub.theName} yet. Everything in the <Link to="/resources" className="font-semibold text-primary hover:underline">Library</Link> applies here too.</p></Panel>
             )}
           </div>
-          <aside className="space-y-4">
+          <aside className="space-y-3">
             <Contact loading={!!partnerId && p.isLoading} manager={p.data?.manager ?? null} hub={hub} />
-            <Panel title="Other regions">
-              <ul className="space-y-1">
-                {REGION_HUBS.filter((h) => h.slug !== hub.slug).map((h) => (
-                  <li key={h.slug}><Link to="/regions/$region" params={{ region: h.slug }} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-muted"><MapPin className="h-4 w-4 text-primary" aria-hidden />{h.name}</Link></li>
-                ))}
-              </ul>
-            </Panel>
+            {isOn("enablement") && <ContinueLearning />}
           </aside>
         </div>
       )}
@@ -98,7 +94,7 @@ function Hero({ hub, count, isHome, loading }: { hub: RegionHub; count: number; 
           ))}
         </nav>
         <p className="text-sm font-medium text-[#0ceff6]">{isHome ? "Your regional hub" : "Regional hub"}</p>
-        <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight md:text-[40px]">Yavrio {hub.inName}</h1>
+        <h1 className="mt-1 text-[28px] font-semibold leading-tight md:text-[40px]">Yavrio {hub.inName}</h1>
         <p className="mt-2 max-w-2xl text-white/75">Pricing in {hub.currency}, material made for {hub.theName}, demos and your Yavrio contact, in one place.</p>
         <dl className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           <div className={fact}><dt className="flex items-center gap-1.5 text-xs text-white/60"><Globe2 className="h-3.5 w-3.5" aria-hidden />Currency</dt><dd className="mt-1 text-lg font-semibold">{hub.currency}</dd></div>
@@ -126,36 +122,59 @@ function PricingTiers({ hub }: { hub: RegionHub }) {
   const rows = tierRows(hub.market!);
   const same = fromPrices(hub.market!).samePrice;
   const addOns = ADD_ONS.filter((a) => a.price[hub.market!] != null);
+  const [kind, setKind] = useState<"ob" | "etc">("ob");
   const glow = ["from-[#06af6e]/35", "from-[#06af6e]/25", "from-[#0ceff6]/25", "from-[#d4af37]/30", "from-[#0ceff6]/35"];
   return (
-    <section className="relative overflow-hidden rounded-[15px] bg-[#2e2e2e] p-5 text-white md:p-6" aria-labelledby="tiers-h">
-      <DarkDeckBackdrop />
-      <div className="relative">
-        <h2 id="tiers-h" className="text-lg font-bold tracking-tight md:text-xl">Pricing tiers</h2>
-        <p className="mt-1 text-sm text-white/65">Monthly list price per customer, by number of bank accounts. {hub.currency}.</p>
-        <div className="mt-4 overflow-hidden rounded-[15px] ring-1 ring-[#0ceff6]/30">
-          <div className="grid grid-cols-[1fr_auto] gap-3 bg-white/[0.04] px-4 py-2.5 text-xs text-white/60 sm:grid-cols-[1fr_8rem_10rem]">
-            <span>Tier</span>
-            {same ? <span className="text-right sm:col-span-2">Per month</span> : <><span className="hidden text-right sm:block">Open Banking</span><span className="text-right">Enhanced Treasury</span></>}
-          </div>
-          {rows.map((t, i) => (
-            <div key={t.tier} className={cn("grid grid-cols-[1fr_auto] items-center gap-3 border-t border-white/10 bg-gradient-to-r to-transparent to-60% px-4 py-3 sm:grid-cols-[1fr_8rem_10rem]", glow[i])}>
-              <span><span className="block font-semibold">Tier {t.tier}</span><span className="text-xs text-[#3df0a6]">{t.accounts} bank accounts</span></span>
-              {same ? <span className="text-right text-lg font-semibold tabular-nums sm:col-span-2">{money(t.openBanking, hub)}</span> : (
-                <>
-                  <span className="hidden text-right text-lg font-semibold tabular-nums sm:block">{money(t.openBanking, hub)}</span>
-                  <span className="text-right text-lg font-semibold tabular-nums"><span className="mr-2 text-sm font-normal text-white/60 sm:hidden">{money(t.openBanking, hub)} /</span>{money(t.enhanced, hub)}</span>
-                </>
-              )}
-            </div>
+    <div className="px-2 md:px-4">
+      <p className="text-sm text-white/65">Monthly list price per customer, by number of bank accounts. {hub.currency}.</p>
+      {!same && (
+        <div role="group" aria-label="Connection type" className="mt-3 inline-flex rounded-full bg-white/10 p-1 text-xs sm:hidden">
+          {([["ob", "Open Banking"], ["etc", "Enhanced Treasury"]] as const).map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
+              className={cn("rounded-full px-3 py-1.5 font-medium", kind === k ? "bg-primary text-primary-foreground" : "text-white/75")}>{label}</button>
           ))}
         </div>
-        {addOns.length > 0 && (
-          <p className="mt-3 text-sm text-white/70">Add-ons: {addOns.map((a) => `${a.label} ${money(a.price[hub.market!]!, hub)}`).join(" · ")} a month.</p>
-        )}
-        <p className="mt-1 text-xs text-white/50">List prices for guidance. The price list is the reference for quotes.</p>
+      )}
+      <div className="mt-3 overflow-hidden rounded-[15px] ring-1 ring-[#0ceff6]/30">
+        <div className="grid grid-cols-[1fr_auto] gap-3 bg-white/[0.04] px-4 py-2 text-xs text-white/60 sm:grid-cols-[1fr_8rem_10rem]">
+          <span>Tier</span>
+          {same ? <span className="text-right sm:col-span-2">Per month</span> : <>
+            <span className="hidden text-right sm:block">Open Banking</span><span className="hidden text-right sm:block">Enhanced Treasury</span>
+            <span className="text-right sm:hidden">{kind === "ob" ? "Open Banking" : "Enhanced Treasury"}</span>
+          </>}
+        </div>
+        {rows.map((t, i) => (
+          <div key={t.tier} className={cn("grid grid-cols-[1fr_auto] items-center gap-3 border-t border-white/10 bg-gradient-to-r to-transparent to-60% px-4 py-2 sm:grid-cols-[1fr_8rem_10rem]", glow[i])}>
+            <span className="flex items-baseline gap-2"><span className="font-semibold">Tier {t.tier}</span><span className="text-xs text-[#3df0a6]">{t.accounts} accounts</span></span>
+            {same ? <span className="text-right font-semibold tabular-nums sm:col-span-2">{money(t.openBanking, hub)}</span> : <>
+              <span className="hidden text-right font-semibold tabular-nums sm:block">{money(t.openBanking, hub)}</span>
+              <span className="hidden text-right font-semibold tabular-nums sm:block">{money(t.enhanced, hub)}</span>
+              <span className="text-right font-semibold tabular-nums sm:hidden">{money(kind === "ob" ? t.openBanking : t.enhanced, hub)}</span>
+            </>}
+          </div>
+        ))}
       </div>
-    </section>
+      {addOns.length > 0 && <p className="mt-3 text-sm text-white/70">Add-ons: {addOns.map((a) => `${a.label} ${money(a.price[hub.market!]!, hub)}`).join(" · ")} a month.</p>}
+      <p className="mt-1 text-xs text-white/50">List prices for guidance. The price list is the reference for quotes.</p>
+    </div>
+  );
+}
+
+/** "Continue learning: step 3 of 6", so the next enablement step is one click from home. */
+function ContinueLearning() {
+  const { me } = usePortal();
+  const e = useQuery({ ...q.enablement(me?.id ?? ""), enabled: !!me?.id });
+  if (!e.data?.modules.length) return null;
+  const modules = [...e.data.modules].sort((a, b) => a.step - b.step);
+  const done = new Set(e.data.completed);
+  const next = modules.find((m) => !done.has(m.id));
+  const finished = modules.filter((m) => done.has(m.id)).length;
+  return (
+    <Link to="/enablement" className="group block rounded-[15px] border border-border/70 bg-card p-5 shadow-soft transition hover:border-primary/40">
+      <p className="flex items-center gap-2 text-sm font-semibold"><GraduationCap className="h-4 w-4 text-primary" aria-hidden />{next ? "Continue learning" : "Learning path complete"}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{next ? <>Step {next.step} of {modules.length}: <span className="text-foreground">{next.title}</span></> : "All modules done. Nicely done."}</p>
+      <Progress value={(finished / modules.length) * 100} className="mt-3 h-1.5" aria-label="Learning path progress" />
+    </Link>
   );
 }
 

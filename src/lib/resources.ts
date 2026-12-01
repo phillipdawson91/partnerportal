@@ -1,5 +1,5 @@
 import type { Erp, Region, Resource, ResourceType } from "@/types/portal";
-import { NEW_FOR_DAYS, RESOURCE_TYPES } from "@/config/resources";
+import { NEW_FOR_DAYS, REGIONS, RESOURCE_TYPES } from "@/config/resources";
 
 export interface ResourceFilters { search: string; erp: Erp | "all"; region: Region | "all"; type: ResourceType | "all" }
 export const NO_FILTERS: ResourceFilters = { search: "", erp: "all", region: "all", type: "all" };
@@ -41,8 +41,34 @@ export function countByType(list: Resource[]): Partial<Record<ResourceType, numb
   return out;
 }
 
-/** "Business Central" -> "BC" etc. for compact card metadata. */
-export const erpShort = (e: Erp) => (e === "Business Central" ? "Business Central" : "F&O");
+/** "Business Central" -> "BC", "Finance & Operations" -> "F&O", for compact card metadata. */
+export const erpShort = (e: Erp) => (e === "Business Central" ? "BC" : "F&O");
+
+/** "PDF · BC + F&O · US": the region only when it is specific, since most material applies everywhere. */
+export function cardMeta(r: Pick<Resource, "format" | "erp" | "regions">, formatLabel?: string): string {
+  return [formatLabel, r.erp.map(erpShort).join(" + "), r.regions.length < REGIONS.length ? r.regions.join(", ") : null].filter(Boolean).join(" · ");
+}
 export function regionLabel(regions: Region[]): string {
   return regions.length >= 5 ? "All regions" : regions.join(", ");
+}
+
+/**
+ * Search ranking for the header search: every word must appear somewhere; title matches rank
+ * above category matches, which rank above description matches. Newest first within a score.
+ */
+export function rankSearch(list: Resource[], query: string, limit = 30): Resource[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return list.slice(0, limit);
+  const scored = list.map((r) => {
+    const title = r.title.toLowerCase(), type = r.type.toLowerCase(), rest = `${r.description ?? ""} ${r.regions.join(" ")}`.toLowerCase();
+    let score = 0;
+    for (const w of words) {
+      if (title.includes(w)) score += title.startsWith(w) || title.includes(` ${w}`) ? 4 : 3;
+      else if (type.includes(w)) score += 2;
+      else if (rest.includes(w)) score += 1;
+      else return { r, score: -1 };
+    }
+    return { r, score };
+  });
+  return scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score || byRecency(a.r, b.r)).slice(0, limit).map((x) => x.r);
 }

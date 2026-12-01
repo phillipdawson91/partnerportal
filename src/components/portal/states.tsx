@@ -9,7 +9,7 @@ export function PageHeader({ title, intro, action }: { title: string; intro?: st
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight md:text-[32px] md:leading-10">{title}</h1>
+        <h1 className="text-2xl font-semibold md:text-[32px] md:leading-10">{title}</h1>
         {intro && <p className="mt-2 max-w-2xl text-muted-foreground">{intro}</p>}
       </div>
       {action}
@@ -22,7 +22,7 @@ export function Panel({ title, children, className, action }: { title?: string; 
     <section className={cn("rounded-2xl border border-border/70 bg-card p-6 shadow-soft", className)} aria-label={title}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-2">
-          {title && <h2 className="text-lg font-semibold tracking-tight">{title}</h2>}
+          {title && <h2 className="text-lg font-semibold">{title}</h2>}
           {action}
         </div>
       )}

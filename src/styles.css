@@ -9,6 +9,12 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* Century Gothic is the brand font (guidelines 2.1); people with it installed (Microsoft Office) see it.
+   Everyone else gets TeX Gyre Adventor, a free Century Gothic-style face with a real bold, hosted here
+   (GUST Font License, see /fonts/GUST-FONT-LICENSE.txt). */
+@font-face { font-family: "TeX Gyre Adventor"; src: url("/fonts/texgyreadventor-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "TeX Gyre Adventor"; src: url("/fonts/texgyreadventor-bold.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: swap; }
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -85,7 +91,7 @@
 
 :root {
   --radius: 0.9375rem; /* 15px, brand guidelines 1.9 */
-  --brand-font: "Century Gothic", "TeX Gyre Adventor", "Questrial", Arial, sans-serif;
+  --brand-font: "Century Gothic", "TeX Gyre Adventor", Arial, sans-serif;
   --background: oklch(0.957 0.004 264.5);       /* Off-white #F0F2F5 */
   --foreground: oklch(0.297 0 0);               /* Charcoal #2E2E2E */
   --card: oklch(1 0 0);

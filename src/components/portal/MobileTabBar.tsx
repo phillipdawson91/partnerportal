@@ -11,8 +11,9 @@ const CANDIDATES: { title: string; url: InternalPath; icon: NavIcon; feature: Fe
   { title: "Referrals", url: "/referrals", icon: ListChecks, feature: "referrals" },
   { title: "Bips", url: "/rewards", icon: BipIcon, feature: "rewards" },
   { title: "Journey", url: "/journey", icon: MapIcon, feature: "journey" },
-  { title: "Resources", url: "/resources", icon: BookOpen, feature: "resources" },
-  { title: "Region", url: "/regions", icon: MapPin, feature: "regions" },
+  // Without the gamified Home, the regional hub is the partner's home.
+  { title: isOn("home") ? "Region" : "Home", url: "/regions", icon: isOn("home") ? MapPin : Home, feature: "regions" },
+  { title: "Library", url: "/resources", icon: BookOpen, feature: "resources" },
   { title: "Learn", url: "/enablement", icon: GraduationCap, feature: "enablement" },
   { title: "Help", url: "/help", icon: HelpCircle, feature: "help" },
 ];

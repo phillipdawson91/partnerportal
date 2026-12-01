@@ -53,7 +53,7 @@ function Decor({ kind }: { kind: number }) {
  * what the document is about. `seed` varies the wash, background detail, tilt, size and, for
  * some topics, the illustration itself (never mirrored: arrows and charts must read the right way) so neighbouring cards on the same topic still look different.
  */
-export function BrandCover({ resource, seed = 0, className }: { resource: Pick<Resource, "id" | "title" | "type">; seed?: number; className?: string }) {
+export function BrandCover({ resource, seed = 0, showLogo = false, className }: { resource: Pick<Resource, "id" | "title" | "type">; seed?: number; showLogo?: boolean; className?: string }) {
   const h = seedOf(`${resource.id}|${resource.title}`) + seed * 2654435761;
   const pick = (n: number, shift: number) => ((h >>> shift) + seed) % n;
   const wash = WASHES[pick(WASHES.length, 3)]!;
@@ -65,7 +65,7 @@ export function BrandCover({ resource, seed = 0, className }: { resource: Pick<R
     <div className={cn("relative h-full w-full overflow-hidden bg-[#f3fbf8]", className)} aria-hidden>
       <div className="absolute inset-0" style={{ backgroundImage: wash }} />
       <Decor kind={decor} />
-      <img src="/logo-dark.png" alt="" className="absolute left-3.5 top-3.5 z-10 h-[13%] max-h-5 w-auto" />
+      {showLogo && <img src="/logo-dark.png" alt="" className="absolute left-3.5 top-3.5 z-10 h-[13%] max-h-5 w-auto" />}
       <div className="absolute bottom-[-6%] right-[2%] h-[108%] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.04]">
         <TopicArt topic={topicFor(resource, h)} className="h-full w-auto drop-shadow-sm"
           style={{ transform: `translateY(-${lift}px) rotate(${tilt}deg) scale(${scale})` }} />

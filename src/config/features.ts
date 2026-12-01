@@ -50,5 +50,7 @@ export function featureForPath(path: string, features: Set<Feature> = FEATURES):
 /** Where someone lands after sign-in. */
 export function landingPath(isStaff: boolean, features: Set<Feature> = FEATURES): InternalPath {
   if (isStaff && features.has("admin")) return "/admin";
-  return features.has("home") ? "/home" : "/resources";
+  if (features.has("home")) return "/home";
+  // The regional hub has the partner's prices, regional material and contact: fewest clicks to most tasks.
+  return features.has("regions") ? "/regions" : "/resources";
 }

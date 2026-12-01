@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Resource } from "@/types/portal";
-import { NO_FILTERS, freshness, groupByType, matchesFilters, regionLabel } from "./resources";
+import { NO_FILTERS, cardMeta, freshness, groupByType, matchesFilters, rankSearch, regionLabel } from "./resources";
 
 const base: Resource = {
   id: "r1", title: "Yavrio Cards", type: "Sales and product info", erp: ["Business Central"], regions: ["UK", "US"],
@@ -44,5 +44,22 @@ describe("grouping", () => {
   it("labels five regions as all regions", () => {
     expect(regionLabel(["UK", "EU", "US", "Canada", "Singapore"])).toBe("All regions");
     expect(regionLabel(["UK"])).toBe("UK");
+  });
+});
+
+describe("card details line", () => {
+  it("is short, and names the region only when it is specific", () => {
+    expect(cardMeta({ format: "pdf", erp: ["Business Central", "Finance & Operations"], regions: ["UK", "EU", "US", "Canada", "Singapore"] }, "PDF")).toBe("PDF · BC + F&O");
+    expect(cardMeta({ format: "pdf", erp: ["Business Central"], regions: ["US"] }, "PDF")).toBe("PDF · BC · US");
+  });
+});
+
+describe("header search ranking", () => {
+  const mk = (id: string, title: string, type: Resource["type"], description = ""): Resource => ({ ...base, id, title, type, description });
+  const list = [mk("b", "Yavrio Brochure", "Sales and product info", "Pricing for every budget"), mk("p", "Yavrio UK Price List", "Pricing"), mk("u", "Pricing: US", "Pricing")];
+  it("puts title matches first and drops non-matches", () => {
+    expect(rankSearch(list, "pricing").map((r) => r.id)).toEqual(["u", "p", "b"]);
+    expect(rankSearch(list, "price list").map((r) => r.id)).toEqual(["p"]);
+    expect(rankSearch(list, "treasury")).toEqual([]);
   });
 });

@@ -36,6 +36,7 @@ describe("Sidebar navigation", () => {
     expect(isNavItemActive("/referrals", item("My referrals"))).toBe(true);
     expect(isNavItemActive("/referrals/REF-1", item("My referrals"))).toBe(true);
     expect(isNavItemActive("/earnings", item("Reports"))).toBe(false);
+    expect(isNavItemActive("/resources", item("Library"))).toBe(true);
     expect(isNavItemActive("/home", item("Home"))).toBe(true);
     expect(isNavItemActive("/journey", item("Journey"))).toBe(true);
   });

@@ -66,7 +66,7 @@ export function Moments({ storageKey, achievements, partnerName }: { storageKey:
         <span className="flex h-28 w-28 items-center justify-center rounded-full border-2 border-campaign/40 bg-card shadow-soft animate-moment-in">
           <Icon className="h-12 w-12 text-campaign" strokeWidth={1.5} aria-hidden />
         </span>
-        <h2 id="moment-title" className="mt-8 text-[32px] font-semibold leading-10 tracking-tight">{current.headline}</h2>
+        <h2 id="moment-title" className="mt-8 text-[32px] font-semibold leading-10">{current.headline}</h2>
         <p className="mt-2 text-muted-foreground">{current.body}</p>
         <Button size="lg" className="mt-8 min-w-40" onClick={dismiss} autoFocus>Continue</Button>
         {current.level && (

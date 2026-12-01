@@ -31,7 +31,7 @@ export const NAV_ITEMS: NavItem[] = [
   { title: "Earnings", url: "/earnings", icon: LineChart, feature: "earnings" },
   { title: "Reports", url: "/reports", icon: BarChart3, feature: "reports" },
   { title: "Bip Rewards", url: "/rewards", icon: BipIcon, feature: "rewards" },
-  { title: "Resources", url: "/resources", icon: BookOpen, feature: "resources" },
+  { title: "Library", url: "/resources", icon: BookOpen, feature: "resources" },
   { title: "Your region", url: "/regions", icon: MapPin, feature: "regions" },
   { title: "Enablement", url: "/enablement", icon: GraduationCap, feature: "enablement" },
   { title: "Our agreement", url: "/agreement", icon: FileSignature, feature: "agreement" },
@@ -39,8 +39,17 @@ export const NAV_ITEMS: NavItem[] = [
   { title: "Help", url: "/help", icon: HelpCircle, feature: "help" },
 ];
 
-/** The sidebar items switched on for this deployment. */
-export const visibleNavItems = (features: Set<Feature> = FEATURES) => NAV_ITEMS.filter((i) => features.has(i.feature));
+/**
+ * The sidebar items switched on for this deployment. Without the gamified Home, the partner's
+ * regional hub is their home: it becomes the first item and is called "Home".
+ */
+export function visibleNavItems(features: Set<Feature> = FEATURES): NavItem[] {
+  const items = NAV_ITEMS.filter((i) => features.has(i.feature));
+  if (features.has("home")) return items;
+  const hub = items.find((i) => i.url === "/regions");
+  if (!hub) return items;
+  return [{ ...hub, title: "Home", icon: Home }, ...items.filter((i) => i !== hub)];
+}
 
 /** True when `item` is the page the partner is on. External items never are. */
 export function isNavItemActive(path: string, item: NavItem) {
