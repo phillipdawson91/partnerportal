@@ -25,10 +25,13 @@ jobs:
   build_and_deploy:
     if: github.event_name == 'push' || github.event.action != 'closed'
     runs-on: ubuntu-latest
+    env:
+      # Lets the workflow test and build before Azure exists; deployment starts once the secret is set.
+      HAS_SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
@@ -55,9 +58,13 @@ jobs:
           npm ci
           npm test
           npm run build
-          npm prune --omit=dev
+
+      - name: Azure not connected yet
+        if: env.HAS_SWA_TOKEN != 'true'
+        run: 'echo "::notice::Tests and build passed. Not deployed yet, add the AZURE_STATIC_WEB_APPS_API_TOKEN secret (docs/DEPLOYMENT.md step 2)."'
 
       - name: Deploy to Azure Static Web Apps
+        if: env.HAS_SWA_TOKEN == 'true'
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
@@ -67,13 +74,17 @@ jobs:
           api_location: api
           output_location: ""
           skip_app_build: true
-          skip_api_build: true
+          # The API was installed, tested and compiled above; Azure only needs to run its build script.
+          api_build_command: npm run build
 
   close_preview:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
+    env:
+      HAS_SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN != '' }}
     steps:
       - uses: Azure/static-web-apps-deploy@v1
+        if: env.HAS_SWA_TOKEN == 'true'
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: close
