@@ -17,3 +17,16 @@
 - [x] Replace Home rings with a green Yavrio logo outline that fills with quarterly progress
 - [x] Sidebar "Refer a customer" opens the Statement of Requirements on yavr.io in a new tab; old /refer link redirects there
 - [x] Layer Refer, Activate and Grow into one Yavrio logo progress visual
+
+## Self-hosting and collateral launch (December 2026)
+- [x] Remove Lovable tooling; static SPA build for Azure Static Web Apps with strict security headers
+- [x] Feature switches so the collateral hub can launch before the CRM API
+- [x] Resources: categories, Start here, New and updated, search, previews, short-lived SharePoint links
+- [x] Enablement learning path with per-person progress
+- [x] Self-service Request access for unlinked firms
+- [x] Azure Functions API: sign-in checks, SharePoint catalogue, partner directory, progress, access requests
+- [x] GitHub Actions: test, build and deploy with PR previews
+- [ ] Azure and Entra setup (docs/DEPLOYMENT.md)
+- [ ] SharePoint library tidy-up and lists (docs/SHAREPOINT-SETUP.md)
+- [ ] CRM-backed endpoints (referrals, earnings, Bips, team, messages) then switch on remaining features
+- [ ] Resource usage report for the partner team (from Application Insights events)

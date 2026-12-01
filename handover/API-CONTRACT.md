@@ -76,3 +76,12 @@ Example owner alert (illustrative, not a sent notification):
 Partner reply target is `/home?chat=open`. Staff target is `/admin?tab=inbox&partner=<URL-encoded-partner-id>`. Message title includes author and firm; preview limited to 120 characters. Clicking a notification focuses/navigates an existing same-origin window or opens one; cross-origin targets fall back to Home. Route access still requires proper sign-in. Verify cold-launch/signed-out deep links in production because a post-login redirect can lose query parameters; do not treat the link unit tests as proof of that flow.
 
 Store private VAPID credentials, Graph/email credentials and webhook secrets only in Azure's secret configuration. Never export or put them into VITE_ variables.
+
+## Added for the collateral launch (implemented in `api/`)
+```ts
+getResourceLink: (id, kind) => http<ResourceLink>(`/resources/${id}/link?kind=${kind}`), // {url, embed}; catalogue ids only; logs resource_opened
+getEnablement: () => http<Enablement>("/enablement"),                                // {modules, completed} for the signed-in person
+setModuleComplete: (moduleId, done) => http<void>(`/enablement/${moduleId}/complete`, { method: done ? "PUT" : "DELETE" }),
+requestAccess: (r) => post<void>("/access-requests", r),                              // {company, jobTitle, note}; creates a Pending row in SharePoint
+```
+`GET /me` also returns `access: "active" | "none" | "requested"`. Partner membership is decided by the caller's Entra tenant id against the Portal Partners list. The client sends the token in both `Authorization` and `x-portal-authorization` because Static Web Apps may reserve `Authorization`.

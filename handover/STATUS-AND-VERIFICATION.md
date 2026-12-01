@@ -30,3 +30,11 @@ PWA opens in standalone mode; it is not an App Store/Google Play binary. Notific
 The current source is TanStack Start with a Lovable Vite configuration helper and Nitro default Cloudflare target. Azure Static Web Apps fallback configuration files exist, but there is no proven standalone SWA-compatible build/deployment workflow in the checkout. An Azure developer must select and test an appropriate runtime or static/client build strategy, publish correct output and handle routes/auth/push worker accordingly. Do not assume copying this ZIP to SWA will deploy a working server bundle.
 
 Generated route tree/build/cache outputs were excluded and must regenerate locally. Dependencies are referenced by package.json/bun.lock, not bundled. Preserve the helper initially; if removing Lovable development instrumentation later, replace its full plugin/runtime configuration deliberately. The generic original README is retained for provenance; the handover README has more specific setup guidance.
+
+## Update, 1 December 2026: self-hosted build and collateral launch
+Done since the handover snapshot, all committed in git:
+- Lovable helper, Nitro/Cloudflare target and Lovable error reporting removed. TanStack Start SPA build produces `dist/client` with `index.html`; verified served by `scripts/serve-static.mjs` with Azure's routing fallback and the production CSP: deep links, reloads and sign-in redirects work with no console errors.
+- The SWA fallback problem described above is fixed (there is now an `index.html`; `/api/*` is excluded from the fallback).
+- New: feature switches, redesigned Resources, Enablement, Request access, and an Azure Functions API in `api/` implementing `/me`, `/partner`, `/resources/manifest`, `/resources/{id}/link`, `/enablement`, `/enablement/{id}/complete`, `/access-requests`.
+- Tests: web app 51 passing (9 files); API 20 passing (3 files), including end-to-end handler tests with signed tokens and a faked Graph.
+- Not yet done: real Azure resources, Entra registrations, SharePoint lists and a live sign-in (follow `docs/DEPLOYMENT.md`). The CRM-backed endpoints remain as described above and their pages stay switched off in the launch configuration.

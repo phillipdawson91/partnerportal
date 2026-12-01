@@ -1,6 +1,8 @@
 # Yavrio Partner Portal: start here
 
-This ZIP is a source snapshot of the existing Yavrio proof of concept, not a request to rebuild it. Preserve the current behaviour and design unless Phillip asks for a change.
+This started as a Lovable proof of concept (snapshot 1 December 2026). It is now a self-hosted project: Lovable tooling has been removed and the app deploys to Azure Static Web Apps with its own API in `api/`. Preserve the existing behaviour and design unless Phillip asks for a change.
+
+Read `README.md`, `docs/DEPLOYMENT.md` and `docs/SHAREPOINT-SETUP.md` for the current architecture. The handover documents below describe the original product and remain the source for business rules.
 
 Read these first:
 1. `handover/README.md` for setup and contents.
@@ -8,7 +10,7 @@ Read these first:
 3. `handover/DESIGN.md` and the original brand PDF for the visual system.
 4. `handover/API-CONTRACT.md` for Microsoft integration boundaries.
 5. `handover/STATUS-AND-VERIFICATION.md` for what is implemented versus still required.
-6. Existing `AGENTS.md` for project conventions. Its Lovable-managed block describes the original editor environment; it is not proof that Cloud, a database, or connectors are enabled. The Microsoft-only project rules below it are authoritative.
+6. `AGENTS.md` for project conventions (its Lovable-managed block has been removed).
 
 ## Non-negotiable rules
 - Microsoft-only: Entra ID/MSAL, Azure API and Microsoft data. Do not introduce Supabase or Lovable Cloud.
@@ -22,6 +24,16 @@ Read these first:
 - Use existing semantic tokens and UI components. Magenta is reserved for campaigns and unlock moments.
 - Keep TanStack Start/Router, React and Tailwind v4. Do not replace routing with React Router. Portal routes use the pathless `_portal` layout and `ssr:false`.
 - Never store secrets in frontend source. Every VITE_ variable is public browser configuration.
+
+## Hosting, API and content (added after the Lovable handover)
+- Build is TanStack Start in SPA mode (`vite.config.ts`): one prerendered `index.html` shell, every route client-only (`defaultSsr: false` in `src/start.ts`). Do not reintroduce Nitro, Cloudflare or the Lovable Vite helper.
+- `staticwebapp.config.json` at the root is a template; `scripts/postbuild-swa.mjs` writes the real one into `dist/client` with CSP hashes for the shell's inline scripts. Keep the CSP strict; add hosts to it rather than adding `unsafe-inline` for scripts.
+- Public files must not share a name with a route (thumbnails live in `public/thumbnails`, not `public/resources`).
+- Feature switches: `src/config/features.ts` and `VITE_FEATURES`. Every nav item and page belongs to a feature; switched-off pages redirect. Launch = resources, enablement, help, refer.
+- Collateral comes from the SharePoint partner library through `api/src/lib/catalog.ts`. Category, product and region are inferred from folder and file names (tested in `api/test/catalog.test.ts`). Anything named DRAFT/INTERNAL/WIP/ARCHIVE is never served. Files are opened only through `GET /api/resources/{id}/link`, which accepts catalogue ids only.
+- Partners are linked by Microsoft **tenant id** in the "Portal Partners" SharePoint list, never by email domain alone.
+- Keep `api/src/lib/types.ts` in step with `src/types/portal.ts`.
+- API needs `npm ci` (lockfile uses legacy peer deps, see `api/.npmrc`).
 
 ## First action in a new environment
 Install with Bun using the included lockfile, copy `.env.example` to `.env`, leave `VITE_USE_MOCKS=true`, then run the existing app and tests before making edits. Report any install/runtime portability issue instead of silently replacing the framework or claiming Azure services already exist.

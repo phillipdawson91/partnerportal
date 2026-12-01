@@ -61,7 +61,8 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
       headers: {
         "content-type": "application/json",
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
+        // x-portal-authorization too: Azure Static Web Apps may reserve Authorization for its own sign-in.
+        ...(token ? { authorization: `Bearer ${token}`, "x-portal-authorization": `Bearer ${token}` } : {}),
         ...(impersonation ? { "x-act-as-partner": impersonation.partnerId } : {}),
         ...init?.headers,
       },

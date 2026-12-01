@@ -1,0 +1,80 @@
+# Test, build and deploy the partner portal to Azure Static Web Apps.
+# Pushes to main go live; pull requests get their own preview URL, removed when the PR closes.
+#
+# Repository settings needed (Settings > Secrets and variables > Actions):
+#   Secret   AZURE_STATIC_WEB_APPS_API_TOKEN  deployment token from the Static Web App
+#   Variable VITE_AZURE_CLIENT_ID             Entra app (SPA) client id
+#   Variable VITE_API_SCOPE                   e.g. api://<api-app-id>/Portal.Access
+#   Variable VITE_FEATURES                    "launch" for the collateral hub, "all" later
+#   Variable VITE_RESOURCE_LIBRARY_URL        SharePoint partner library link for staff (optional)
+#   Variable VITE_PUSH_PUBLIC_KEY             public VAPID key (optional, later)
+name: Deploy partner portal
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  build_and_deploy:
+    if: github.event_name == 'push' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Web app - install
+        run: bun install --frozen-lockfile
+      - name: Web app - test
+        run: bun run test -- --maxWorkers=2
+      - name: Web app - build
+        env:
+          VITE_USE_MOCKS: "false"
+          VITE_API_BASE_URL: /api
+          VITE_AZURE_TENANT: organizations
+          VITE_AZURE_CLIENT_ID: ${{ vars.VITE_AZURE_CLIENT_ID }}
+          VITE_API_SCOPE: ${{ vars.VITE_API_SCOPE }}
+          VITE_FEATURES: ${{ vars.VITE_FEATURES || 'launch' }}
+          VITE_RESOURCE_LIBRARY_URL: ${{ vars.VITE_RESOURCE_LIBRARY_URL }}
+          VITE_PUSH_PUBLIC_KEY: ${{ vars.VITE_PUSH_PUBLIC_KEY }}
+        run: bun run build
+
+      - name: API - install, test, build
+        working-directory: api
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm prune --omit=dev
+
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: dist/client
+          api_location: api
+          output_location: ""
+          skip_app_build: true
+          skip_api_build: true
+
+  close_preview:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: close
+          app_location: dist/client

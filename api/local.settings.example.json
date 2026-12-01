@@ -1,0 +1,25 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "",
+
+    "API_AUDIENCE": "api://00000000-0000-0000-0000-000000000000",
+    "API_CLIENT_ID": "00000000-0000-0000-0000-000000000000",
+    "API_SCOPE_NAME": "Portal.Access",
+    "YAVRIO_TENANT_ID": "00000000-0000-0000-0000-000000000000",
+    "STAFF_APP_ROLE": "",
+
+    "GRAPH_TENANT_ID": "00000000-0000-0000-0000-000000000000",
+    "GRAPH_CLIENT_ID": "00000000-0000-0000-0000-000000000000",
+    "GRAPH_CLIENT_SECRET": "use Key Vault reference in Azure",
+
+    "RESOURCE_DRIVE_ID": "b!...",
+    "RESOURCE_ROOT_PATH": "Marketing/1. 2026/2. Partners/1. Partner Portal Assets/Portal Library",
+    "DIRECTORY_SITE_ID": "yavrio.sharepoint.com,<site-guid>,<web-guid>",
+    "PARTNERS_LIST": "Portal Partners",
+    "ACCESS_REQUESTS_LIST": "Portal Access Requests",
+    "PROGRESS_LIST": "Portal Enablement Progress",
+    "ACCESS_REQUEST_WEBHOOK_URL": ""
+  }
+}
