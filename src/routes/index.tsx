@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/portal/Logo";
 import { useAuth } from "@/auth/AuthProvider";
 import { USE_MOCKS } from "@/services/portalApi";
+import { isOn, landingPath } from "@/config/features";
+import { RequestAccess } from "@/components/portal/RequestAccess";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -30,14 +32,17 @@ function MicrosoftMark() {
 
 function SignIn() {
   const { status, signIn, error, me } = useAuth();
-  if (status === "signedIn") return <Navigate to={me?.role === "yavrio_staff" ? "/admin" : "/home"} replace />;
+  if (status === "signedIn" && me?.role !== "yavrio_staff" && !me?.partnerId) return <RequestAccess />;
+  if (status === "signedIn") return <Navigate to={landingPath(me?.role === "yavrio_staff")} replace />;
   return (
     <div className="grid min-h-screen md:grid-cols-2">
       <div className="hidden flex-col justify-between bg-gradient-charcoal p-10 text-sidebar-foreground md:flex">
         <Logo variant="light" className="h-9 w-auto self-start" />
         <div>
           <h2 className="text-3xl font-bold leading-tight">Banking and payments, inside Dynamics.</h2>
-          <p className="mt-3 max-w-md text-sidebar-foreground/80">Refer your customers. Track every deal. See what you earn.</p>
+          <p className="mt-3 max-w-md text-sidebar-foreground/80">{isOn("earnings")
+            ? "Refer your customers. Track every deal. See what you earn."
+            : "Decks, demos, pricing and training for Microsoft partners. Always the latest version."}</p>
         </div>
         <p className="text-xs text-sidebar-foreground/60">For Yavrio partners and staff.</p>
       </div>
@@ -54,6 +59,12 @@ function SignIn() {
             <button type="button" className="mt-4 w-full text-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
               onClick={() => void signIn({ demoStaff: true })}>
               Demo only: sign in as Yavrio staff
+            </button>
+          )}
+          {USE_MOCKS && (
+            <button type="button" className="mt-2 w-full text-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              onClick={() => void signIn({ demoNewcomer: true })}>
+              Demo only: sign in from a firm that is not linked yet
             </button>
           )}
         </div>

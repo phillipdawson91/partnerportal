@@ -1,11 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, BookOpen, ExternalLink, FileSignature, HelpCircle, Home, LineChart, ListChecks, LogOut, Map as MapIcon, Shield, Users } from "lucide-react";
+import { ExternalLink, LogOut, Shield } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu,
   SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/auth/AuthProvider";
-import { NAV_ITEMS, isNavItemActive, type NavItem } from "@/config/nav";
+import { isNavItemActive, visibleNavItems, type NavItem } from "@/config/nav";
+import { isOn } from "@/config/features";
 import { Logo } from "./Logo";
 
 export function AppSidebar() {
@@ -13,7 +14,8 @@ export function AppSidebar() {
   const { state, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (r) => r.location.pathname });
-  const all: NavItem[] = me?.role === "yavrio_staff" ? [...NAV_ITEMS, { title: "Back office", url: "/admin", icon: Shield }] : NAV_ITEMS;
+  const nav = visibleNavItems();
+  const all: NavItem[] = me?.role === "yavrio_staff" && isOn("admin") ? [...nav, { title: "Back office", url: "/admin", icon: Shield, feature: "admin" }] : nav;
 
   return (
     <Sidebar collapsible="icon">

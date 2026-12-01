@@ -1,5 +1,6 @@
+import { createMockCatalog } from "./mockCatalog";
 import type {
-  Campaign, StreakBips, BipsLedger, ReferralFeedback, Agreement, ChatMessage, Journey, NewsItem, Partner, PartnerSummary, Referral, ReferralStage, Resource, Statement, TeamMember,
+  Campaign, StreakBips, BipsLedger, ReferralFeedback, Agreement, ChatMessage, Journey, NewsItem, Partner, PartnerSummary, Referral, ReferralStage, Statement, TeamMember,
 } from "@/types/portal";
 
 export const NORTHWIND_ID = "p-northwind";
@@ -102,40 +103,9 @@ export function createMockDb() {
     { id: "n-3", title: "Partner webinar: selling payment approvals", summary: "Join us on 26 November for a 30 minute session with live Q and A.", date: "2026-10-09", url: "https://yavrio.com/news" },
   ];
 
-  const blob = "https://yavrio.blob.core.windows.net/resources";
-  const THUMBS: Record<Resource["type"], string> = {
-    "Sales and product info": "/thumbnails/sales.jpg", "Interactive demos": "/thumbnails/demo.jpg",
-    "How-to guides": "/thumbnails/guide.jpg", Pricing: "/thumbnails/pricing.jpg", "Brand assets": "/thumbnails/brand.jpg",
-  };
-  const r = (id: number, title: string, type: Resource["type"], erp: Resource["erp"], regions: Resource["regions"], demo = false): Resource => ({
-    id: `res-${id}`, title, type, erp, regions,
-    thumbnailUrl: THUMBS[type],
-    viewUrl: demo ? `https://app.arcade.software/share/yavrio-${id}` : `${blob}/${id}.pdf`,
-    downloadUrl: demo ? null : `${blob}/${id}.pdf`,
-  });
-  const BC: Resource["erp"] = ["Business Central"], ALL: Resource["erp"] = ["Business Central", "Finance & Operations"];
-  const resources: Resource[] = [
-    r(1, "Solution deck", "Sales and product info", ALL, ["UK", "EU", "US", "Canada", "Singapore"]),
-    r(2, "Product overview", "Sales and product info", ALL, ["UK", "EU", "US", "Canada"]),
-    r(3, "Payments brochure", "Sales and product info", BC, ["UK", "EU"]),
-    r(4, "Product cards", "Sales and product info", ALL, ["UK", "US"]),
-    r(5, "Direct Debit one pager", "Sales and product info", BC, ["UK"]),
-    r(6, "Approval workflows overview", "Sales and product info", ALL, ["UK", "EU", "US", "Canada"]),
-    r(7, "Demo: bank feeds in Business Central", "Interactive demos", BC, ["UK", "EU", "US", "Canada", "Singapore"], true),
-    r(8, "Demo: payment approvals", "Interactive demos", ALL, ["UK", "US"], true),
-    r(9, "Demo: treasury dashboard", "Interactive demos", ["Finance & Operations"], ["UK", "US", "Canada"], true),
-    r(10, "How to connect a bank", "How-to guides", ALL, ["UK", "EU", "US", "Canada", "Singapore"]),
-    r(11, "How to reconcile", "How-to guides", ALL, ["UK", "EU", "US", "Canada"]),
-    r(12, "How to send payments", "How-to guides", BC, ["UK", "EU", "US"]),
-    r(13, "How to take card payments", "How-to guides", BC, ["UK", "US"]),
-    r(14, "How to set up Direct Debit", "How-to guides", BC, ["UK"]),
-    r(15, "Pricing: UK", "Pricing", ALL, ["UK"]),
-    r(16, "Pricing: US", "Pricing", ALL, ["US"]),
-    r(17, "Pricing: Canada", "Pricing", ALL, ["Canada"]),
-    r(18, "Yavrio logos", "Brand assets", ALL, ["UK", "EU", "US", "Canada", "Singapore"]),
-    r(19, "Product screenshots", "Brand assets", ALL, ["UK", "EU", "US", "Canada", "Singapore"]),
-    r(20, "Product videos", "Brand assets", ALL, ["UK", "EU", "US", "Canada", "Singapore"]),
-  ];
+  const { resources, modules } = createMockCatalog();
+  const enablement: Record<string, string[]> = { "u-1": ["m-1", "m-2"] };
+  const accessRequests: { userId: string; company: string; jobTitle: string; note: string; date: string }[] = [];
 
   const chats: Record<string, ChatMessage[]> = {
     [NORTHWIND_ID]: [{ id: "c-0", from: "yavrio", author: "Samantha Felling", text: "Hi, I'm your partner manager. Message me here any time.", sentAt: "2026-11-02T10:00:00Z" }],
@@ -187,5 +157,5 @@ export function createMockDb() {
     { id: "cmp-2", name: "Canada launch", description: "Refer a Canadian customer for a bonus.", start: "2026-11-01", end: "2026-12-31", eligibility: { kind: "territory", territories: ["Canada"] }, boost: { kind: "bonus", mission: "Refer a Canadian customer", bips: 500 } },
   ];
 
-  return { growth, streakBips, campaigns, partners, journeys, referrals, team, agreements, statements, news, resources, chats, bips, feedback, summaries };
+  return { growth, streakBips, campaigns, partners, journeys, referrals, team, agreements, statements, news, resources, modules, enablement, accessRequests, chats, bips, feedback, summaries };
 }

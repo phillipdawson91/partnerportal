@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EmptyState, ErrorState, ListSkeleton, PageHeader, Panel, Pill, healthTone } from "@/components/portal/states";
 import { usePortal } from "@/components/portal/usePortal";
 import { useAuth } from "@/auth/AuthProvider";
-import { BRACKETS, friendlyMessage, portalApi } from "@/services/portalApi";
+import { BRACKETS, USE_MOCKS, friendlyMessage, portalApi } from "@/services/portalApi";
 import { q } from "@/services/queries";
 import { BackofficeInbox as Inbox, BackofficeFeedback as FeedbackList, BackofficeBips as BipsQueue } from "@/components/portal/Backoffice";
 import { BackofficeCampaigns, BackofficeStreakBips } from "@/components/portal/BackofficeCampaigns";
@@ -153,7 +153,20 @@ function NewsEditor() {
   );
 }
 
+/** Where marketing publishes collateral. Shown to staff instead of the URL editor once SharePoint is connected. */
+const LIBRARY_URL = import.meta.env.VITE_RESOURCE_LIBRARY_URL ?? "";
+
 function ResourceEditor() {
+  if (!USE_MOCKS) return (
+    <Panel title="Resources">
+      <p className="text-sm text-muted-foreground">Resources come straight from the partner library in SharePoint. Add, replace or remove a file there and the portal shows the change within five minutes. Put files in the folder for their category; anything in a folder or file named DRAFT or INTERNAL stays hidden from partners.</p>
+      {LIBRARY_URL && <Button asChild className="mt-4"><a href={LIBRARY_URL} target="_blank" rel="noreferrer">Open the partner library</a></Button>}
+    </Panel>
+  );
+  return <MockResourceEditor />;
+}
+
+function MockResourceEditor() {
   const r = useQuery(q.resources());
   const qc = useQueryClient();
   const [edit, setEdit] = useState<Resource | null>(null);
@@ -174,7 +187,7 @@ function ResourceEditor() {
       {edit && (
         <Dialog open onOpenChange={(o) => !o && setEdit(null)}>
           <DialogContent className="max-h-[90vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>Resource</DialogTitle><DialogDescription>Files live in Azure Blob Storage. Paste their URLs here.</DialogDescription></DialogHeader>
+            <DialogHeader><DialogTitle>Resource</DialogTitle><DialogDescription>Demo editor. In production, files are managed in the SharePoint partner library.</DialogDescription></DialogHeader>
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate({ ...edit, downloadUrl: edit.downloadUrl || null }); }}>
               <div className="space-y-1.5"><Label htmlFor="res-title">Title</Label><Input id="res-title" required value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></div>
               <div className="space-y-1.5"><Label htmlFor="res-type">Type</Label>

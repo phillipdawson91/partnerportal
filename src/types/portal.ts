@@ -10,10 +10,16 @@ export type Product =
   | "Bank feeds" | "Payments" | "Payment approvals" | "Direct Debit" | "Card payments"
   | "Bank reconciliation" | "Treasury management" | "Fraud";
 export type Region = "UK" | "EU" | "US" | "Canada" | "Singapore";
-export type ResourceType = "Sales and product info" | "Interactive demos" | "How-to guides" | "Pricing" | "Brand assets";
+export type ResourceType =
+  | "Sales and product info" | "Sales plays" | "Customer stories" | "Interactive demos" | "Webinars"
+  | "How-to guides" | "Pricing" | "Tools and calculators" | "Brand assets" | "Legal";
+export type ResourceFormat = "pdf" | "deck" | "doc" | "sheet" | "video" | "image" | "demo" | "link" | "zip" | "other";
 export type AgreementStatus = "Not sent" | "Sent for signature" | "Signed" | "Declined";
 
-export interface Me { id: string; name: string; email: string; role: Role; partnerId: string | null }
+/** access: "active" once the user's firm is linked to a partner record; otherwise they see Request access. */
+export type Access = "active" | "none" | "requested";
+export interface Me { id: string; name: string; email: string; role: Role; partnerId: string | null; access?: Access }
+export interface AccessRequest { company: string; jobTitle: string; note: string }
 export interface PartnerManager { name: string; email: string; bookingUrl: string }
 export interface Partner {
   id: string; name: string; bracket: Bracket; health: Health; commissionRate: 0.1 | 0.2;
@@ -40,7 +46,21 @@ export interface Statement { id: string; month: string; amount: number; currency
 export interface Resource {
   id: string; title: string; type: ResourceType; erp: Erp[]; regions: Region[];
   thumbnailUrl: string; viewUrl: string; downloadUrl: string | null;
+  /** Optional detail from the SharePoint catalogue. Older manifests may omit these. */
+  description?: string; format?: ResourceFormat; updatedOn?: string; addedOn?: string; featured?: boolean; sizeBytes?: number;
+  /** True when the file sits in SharePoint and is opened through the API (GET /resources/:id/link). */
+  managed?: boolean;
 }
+export type ResourceLinkKind = "view" | "download";
+/** Short-lived link the API mints for one user. embed=true means it can be shown in the portal's preview frame. */
+export interface ResourceLink { url: string; embed: boolean }
+
+// ---- enablement ----
+export interface EnablementModule {
+  id: string; step: number; title: string; summary: string; minutes: number;
+  audience: "Everyone" | "Sales" | "Presales and consultants"; resources: Resource[];
+}
+export interface Enablement { modules: EnablementModule[]; completed: string[] }
 export interface Agreement { status: AgreementStatus; signedOn: string | null; downloadUrl: string | null; commissionRate: 0.1 | 0.2; referralCommitment: string }
 export type JobRole = "Partner lead" | "Sales" | "Presales" | "Consultant" | "Other";
 export interface TeamMember { id: string; name: string; email: string; role: "Admin" | "Member"; jobRole: JobRole; lastSignIn: string | null }

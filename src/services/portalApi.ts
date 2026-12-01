@@ -2,6 +2,7 @@
 import type {
   Agreement, ChatMessage, Earnings, Impersonation, Journey, Me, NewReferral, NewsItem, Partner, PartnerSummary,
   QuarterProgress, Referral, ReferralFilters, Resource, Statement, TeamMember, Bracket,
+  AccessRequest, Enablement, ResourceLink, ResourceLinkKind,
   Book, Campaign, Momentum, NewTeamMember, StreakBips, AdminClaim, AdminFeedback, AdminRedemption, BipsLedger, ChatThread, ClaimableActivity, FeedbackKind, ReferralFeedback,
 } from "@/types/portal";
 import { createMockDb } from "./mockData";
@@ -160,6 +161,25 @@ const mockApi = {
   getEarnings: (): Promise<Earnings> => { const p = currentPartner(); return delay({ commissionRate: p.commissionRate, referralCommitment: p.referralCommitment }); },
   getStatements: (): Promise<Statement[]> => delay(mock().statements[partnerId()] ?? []),
   getResources: (): Promise<Resource[]> => delay(mock().resources),
+  /** Real API mints a short-lived SharePoint link per user. The demo has no files attached. */
+  getResourceLink: (id: string, kind: ResourceLinkKind): Promise<ResourceLink> => {
+    const r = mock().resources.find((x) => x.id === id);
+    if (!r) return Promise.reject(new PortalError("We could not find that."));
+    if (r.viewUrl && kind === "view") return delay({ url: r.viewUrl, embed: false }, 150);
+    return Promise.reject(new PortalError("This is the demo, so files are not attached. Once the portal is connected to SharePoint this opens the real file."));
+  },
+  getEnablement: (): Promise<Enablement> => delay({ modules: mock().modules, completed: [...(mock().enablement[me!.id] ?? [])] }),
+  setModuleComplete: (moduleId: string, done: boolean) => {
+    const list = (mock().enablement[me!.id] ??= []);
+    const next = done ? [...new Set([...list, moduleId])] : list.filter((m) => m !== moduleId);
+    mock().enablement[me!.id] = next;
+    return delay<void>(undefined, 200);
+  },
+  requestAccess: (r: AccessRequest) => {
+    mock().accessRequests.push({ userId: me!.id, ...r, date: new Date().toISOString() });
+    if (me) me.access = "requested";
+    return delay<void>(undefined, 500);
+  },
   getAgreement: (): Promise<Agreement> => {
     const p = currentPartner();
     return delay(mock().agreements[p.id] ?? { status: "Sent for signature", signedOn: null, downloadUrl: null, commissionRate: p.commissionRate, referralCommitment: p.referralCommitment });
@@ -319,6 +339,10 @@ const realApi: typeof mockApi = {
   getEarnings: () => http<Earnings>("/earnings"),
   getStatements: () => http<Statement[]>("/earnings/statements"),
   getResources: () => http<Resource[]>("/resources/manifest"),
+  getResourceLink: (id, kind) => http<ResourceLink>(`/resources/${encodeURIComponent(id)}/link?kind=${kind}`),
+  getEnablement: () => http<Enablement>("/enablement"),
+  setModuleComplete: (moduleId, done) => http<void>(`/enablement/${encodeURIComponent(moduleId)}/complete`, { method: done ? "PUT" : "DELETE" }),
+  requestAccess: (r) => post<void>("/access-requests", r),
   getAgreement: () => http<Agreement>("/agreement"),
   getTeam: () => http<TeamMember[]>("/team"),
   inviteUser: (m) => { assertCanWrite(); return post<void>("/team/invites", m); },

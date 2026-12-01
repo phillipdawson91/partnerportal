@@ -1,71 +1,109 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Download, ExternalLink, Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { EmptyState, ErrorState, PageHeader, Pill } from "@/components/portal/states";
+import { EmptyState, ErrorState, PageHeader } from "@/components/portal/states";
+import { ResourceGrid } from "@/components/portal/ResourceCard";
 import { q } from "@/services/queries";
-import type { Erp, Region } from "@/types/portal";
+import type { Erp, Region, ResourceType } from "@/types/portal";
 import { ERPS, REGIONS, RESOURCE_TYPES } from "@/config/resources";
+import { NO_FILTERS, byRecency, countByType, freshness, groupByType, hasFilters, matchesFilters, type ResourceFilters } from "@/lib/resources";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_portal/resources")({
-  head: () => ({ meta: [{ title: "Resources | Yavrio Partner Portal" }, { name: "description", content: "Decks, demos, guides, pricing and brand assets." }] }),
+  head: () => ({ meta: [{ title: "Resources | Yavrio Partner Portal" }, { name: "description", content: "Decks, sales plays, demos, guides, pricing and brand assets." }] }),
   component: Resources,
 });
 
 function Resources() {
   const r = useQuery(q.resources());
-  const [erp, setErp] = useState<string>("all");
-  const [region, setRegion] = useState<string>("all");
-  const [type, setType] = useState<string>("all");
-  const [s, setS] = useState("");
-  const list = useMemo(() => (r.data ?? []).filter((x) =>
-    (erp === "all" || x.erp.includes(erp as Erp)) && (region === "all" || x.regions.includes(region as Region)) &&
-    (type === "all" || x.type === type) && (!s || `${x.title} ${x.type}`.toLowerCase().includes(s.toLowerCase()))), [r.data, erp, region, type, s]);
+  const [f, setF] = useState<ResourceFilters>(NO_FILTERS);
+  const set = <K extends keyof ResourceFilters>(k: K, v: ResourceFilters[K]) => setF((x) => ({ ...x, [k]: v }));
 
-  const filter = (label: string, value: string, set: (v: string) => void, opts: string[], all: string) => (
-    <Select value={value} onValueChange={set}>
+  const all = useMemo(() => [...(r.data ?? [])].sort(byRecency), [r.data]);
+  // Category counts follow the other filters, so a chip never promises results that are not there.
+  const counts = useMemo(() => countByType(all.filter((x) => matchesFilters(x, { ...f, type: "all" }))), [all, f]);
+  const list = useMemo(() => all.filter((x) => matchesFilters(x, f)), [all, f]);
+  const filtered = hasFilters(f);
+  const featured = useMemo(() => all.filter((x) => x.featured).slice(0, 3), [all]);
+  const fresh = useMemo(() => all.filter((x) => !x.featured && freshness(x)).slice(0, 3), [all]);
+
+  const select = (label: string, value: string, onChange: (v: string) => void, opts: string[], allLabel: string) => (
+    <Select value={value} onValueChange={onChange}>
       <SelectTrigger className="sm:w-48" aria-label={label}><SelectValue /></SelectTrigger>
-      <SelectContent><SelectItem value="all">{all}</SelectItem>{opts.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+      <SelectContent><SelectItem value="all">{allLabel}</SelectItem>{opts.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
     </Select>
   );
 
   return (
     <>
-      <PageHeader title="Resources" intro="Everything you need to sell and support Yavrio." />
-      <div className="mb-5 flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:flex-wrap">
+      <PageHeader title="Resources" intro="Everything you need to sell, demo and support Yavrio. Always the latest version." />
+
+      <div className="mb-4 flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:flex-wrap">
         <div className="relative flex-1 sm:min-w-56">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Search resources" placeholder="Search resources" className="pl-9" value={s} onChange={(e) => setS(e.target.value)} />
+          <Input aria-label="Search resources" placeholder="Search decks, guides, pricing..." className="pl-9" value={f.search} onChange={(e) => set("search", e.target.value)} />
         </div>
-        {filter("Filter by ERP", erp, setErp, ERPS, "All ERPs")}
-        {filter("Filter by region", region, setRegion, REGIONS, "All regions")}
-        {filter("Filter by type", type, setType, RESOURCE_TYPES, "All types")}
+        {select("Filter by Dynamics product", f.erp, (v) => set("erp", v as Erp | "all"), ERPS, "All Dynamics products")}
+        {select("Filter by region", f.region, (v) => set("region", v as Region | "all"), REGIONS, "All regions")}
       </div>
-      {r.isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64" />)}</div>
-        : r.error ? <ErrorState error={r.error} onRetry={() => r.refetch()} />
-        : !list.length ? <EmptyState title="Nothing matches" body="Try clearing a filter." />
-        : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((x) => (
-              <li key={x.id} className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
-                <img src={x.thumbnailUrl} alt="" loading="lazy" className="aspect-video w-full bg-muted object-cover" />
-                <div className="flex flex-1 flex-col p-4">
-                  <Pill>{x.type}</Pill>
-                  <p className="mt-2 font-semibold">{x.title}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{x.erp.join(", ")} · {x.regions.join(", ")}</p>
-                  <div className="mt-auto flex gap-2 pt-4">
-                    <Button size="sm" asChild><a href={x.viewUrl} target="_blank" rel="noreferrer" aria-label={`View ${x.title}`}><ExternalLink className="h-4 w-4" aria-hidden />View</a></Button>
-                    {x.downloadUrl && <Button size="sm" variant="outline" asChild><a href={x.downloadUrl} download aria-label={`Download ${x.title}`}><Download className="h-4 w-4" aria-hidden />Download</a></Button>}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+
+      <div role="group" aria-label="Category" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+        <Chip active={f.type === "all"} onClick={() => set("type", "all")}>All</Chip>
+        {RESOURCE_TYPES.filter((t) => counts[t]).map((t) => (
+          <Chip key={t} active={f.type === t} onClick={() => set("type", f.type === t ? "all" : (t as ResourceType))}>
+            {t} <span className="tabular-nums opacity-70">{counts[t]}</span>
+          </Chip>
+        ))}
+        {filtered && (
+          <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setF(NO_FILTERS)}><X className="h-4 w-4" aria-hidden />Clear</Button>
         )}
+      </div>
+
+      {r.isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-72 rounded-2xl" />)}</div>
+      ) : r.error ? (
+        <ErrorState error={r.error} onRetry={() => r.refetch()} />
+      ) : !list.length ? (
+        <EmptyState title="Nothing matches" body="Try another word or clear a filter." action={<Button variant="outline" onClick={() => setF(NO_FILTERS)}>Clear filters</Button>} />
+      ) : filtered ? (
+        <section aria-label="Results">
+          <p className="mb-3 text-sm text-muted-foreground" aria-live="polite">{list.length} {list.length === 1 ? "resource" : "resources"}</p>
+          <ResourceGrid items={list} />
+        </section>
+      ) : (
+        <div className="space-y-10">
+          {featured.length > 0 && <Section title="Start here" items={featured} />}
+          {fresh.length > 0 && <Section title="New and updated" items={fresh} />}
+          {groupByType(list).map((g) => <Section key={g.type} title={g.type} items={g.items} onMore={g.items.length > 6 ? () => set("type", g.type) : undefined} />)}
+        </div>
+      )}
     </>
+  );
+}
+
+function Section({ title, items, onMore }: { title: string; items: Parameters<typeof ResourceGrid>[0]["items"]; onMore?: (() => void) | undefined }) {
+  return (
+    <section aria-label={title}>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        {onMore && <Button variant="link" size="sm" className="px-0" onClick={onMore}>See all {items.length}</Button>}
+      </div>
+      <ResourceGrid items={onMore ? items.slice(0, 6) : items} />
+    </section>
+  );
+}
+
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={active}
+      className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
+        active ? "border-primary bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-muted")}>
+      {children}
+    </button>
   );
 }

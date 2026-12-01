@@ -11,7 +11,9 @@ export const q = {
   referral: (pid: string, id: string) => queryOptions({ queryKey: ["referral", pid, id], queryFn: () => portalApi.getReferral(id) }),
   earnings: (pid: string) => queryOptions({ queryKey: ["earnings", pid], queryFn: portalApi.getEarnings }),
   statements: (pid: string) => queryOptions({ queryKey: ["statements", pid], queryFn: portalApi.getStatements }),
-  resources: () => queryOptions({ queryKey: ["resources"], queryFn: portalApi.getResources }),
+  resources: () => queryOptions({ queryKey: ["resources"], queryFn: portalApi.getResources, staleTime: 5 * 60_000 }),
+  // Progress is per signed-in person, not per partner, so impersonation does not change it.
+  enablement: (userId: string) => queryOptions({ queryKey: ["enablement", userId], queryFn: portalApi.getEnablement }),
   agreement: (pid: string) => queryOptions({ queryKey: ["agreement", pid], queryFn: portalApi.getAgreement }),
   team: (pid: string) => queryOptions({ queryKey: ["team", pid], queryFn: portalApi.getTeam }),
   momentum: (pid: string) => queryOptions({ queryKey: ["momentum", pid], queryFn: portalApi.getMomentum }),

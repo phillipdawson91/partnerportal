@@ -14,6 +14,7 @@ import { Route as PortalRouteImport } from './routes/_portal'
 import { Route as PortalAdminRouteImport } from './routes/_portal/admin'
 import { Route as PortalAgreementRouteImport } from './routes/_portal/agreement'
 import { Route as PortalEarningsRouteImport } from './routes/_portal/earnings'
+import { Route as PortalEnablementRouteImport } from './routes/_portal/enablement'
 import { Route as PortalHelpRouteImport } from './routes/_portal/help'
 import { Route as PortalHomeRouteImport } from './routes/_portal/home'
 import { Route as PortalJourneyRouteImport } from './routes/_portal/journey'
@@ -46,6 +47,11 @@ const PortalAgreementRoute = PortalAgreementRouteImport.update({
 const PortalEarningsRoute = PortalEarningsRouteImport.update({
   id: '/earnings',
   path: '/earnings',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalEnablementRoute = PortalEnablementRouteImport.update({
+  id: '/enablement',
+  path: '/enablement',
   getParentRoute: () => PortalRoute,
 } as any)
 const PortalHelpRoute = PortalHelpRouteImport.update({
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof PortalAdminRoute
   '/agreement': typeof PortalAgreementRoute
   '/earnings': typeof PortalEarningsRoute
+  '/enablement': typeof PortalEnablementRoute
   '/help': typeof PortalHelpRoute
   '/home': typeof PortalHomeRoute
   '/journey': typeof PortalJourneyRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/admin': typeof PortalAdminRoute
   '/agreement': typeof PortalAgreementRoute
   '/earnings': typeof PortalEarningsRoute
+  '/enablement': typeof PortalEnablementRoute
   '/help': typeof PortalHelpRoute
   '/home': typeof PortalHomeRoute
   '/journey': typeof PortalJourneyRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/_portal/admin': typeof PortalAdminRoute
   '/_portal/agreement': typeof PortalAgreementRoute
   '/_portal/earnings': typeof PortalEarningsRoute
+  '/_portal/enablement': typeof PortalEnablementRoute
   '/_portal/help': typeof PortalHelpRoute
   '/_portal/home': typeof PortalHomeRoute
   '/_portal/journey': typeof PortalJourneyRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agreement'
     | '/earnings'
+    | '/enablement'
     | '/help'
     | '/home'
     | '/journey'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agreement'
     | '/earnings'
+    | '/enablement'
     | '/help'
     | '/home'
     | '/journey'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/_portal/admin'
     | '/_portal/agreement'
     | '/_portal/earnings'
+    | '/_portal/enablement'
     | '/_portal/help'
     | '/_portal/home'
     | '/_portal/journey'
@@ -230,6 +242,13 @@ declare module '@tanstack/react-router' {
       path: '/earnings'
       fullPath: '/earnings'
       preLoaderRoute: typeof PortalEarningsRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/_portal/enablement': {
+      id: '/_portal/enablement'
+      path: '/enablement'
+      fullPath: '/enablement'
+      preLoaderRoute: typeof PortalEnablementRouteImport
       parentRoute: typeof PortalRoute
     }
     '/_portal/help': {
@@ -302,6 +321,7 @@ interface PortalRouteChildren {
   PortalAdminRoute: typeof PortalAdminRoute
   PortalAgreementRoute: typeof PortalAgreementRoute
   PortalEarningsRoute: typeof PortalEarningsRoute
+  PortalEnablementRoute: typeof PortalEnablementRoute
   PortalHelpRoute: typeof PortalHelpRoute
   PortalHomeRoute: typeof PortalHomeRoute
   PortalJourneyRoute: typeof PortalJourneyRoute
@@ -317,6 +337,7 @@ const PortalRouteChildren: PortalRouteChildren = {
   PortalAdminRoute: PortalAdminRoute,
   PortalAgreementRoute: PortalAgreementRoute,
   PortalEarningsRoute: PortalEarningsRoute,
+  PortalEnablementRoute: PortalEnablementRoute,
   PortalHelpRoute: PortalHelpRoute,
   PortalHomeRoute: PortalHomeRoute,
   PortalJourneyRoute: PortalJourneyRoute,

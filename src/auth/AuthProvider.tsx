@@ -7,7 +7,8 @@ import type { Impersonation, Me } from "@/types/portal";
 type Status = "loading" | "signedOut" | "signedIn";
 interface AuthCtx {
   status: Status; me: Me | null; error: string | null;
-  signIn: (opts?: { demoStaff?: boolean }) => Promise<void>; signOut: () => Promise<void>;
+  signIn: (opts?: { demoStaff?: boolean; demoNewcomer?: boolean }) => Promise<void>; signOut: () => Promise<void>;
+  refreshMe: () => Promise<void>;
   impersonation: Impersonation | null; setImpersonation: (i: Impersonation | null) => void;
 }
 const Ctx = createContext<AuthCtx | null>(null);
@@ -18,9 +19,12 @@ export const useAuth = () => {
 };
 
 const MOCK_KEY = "yavrio-demo-session";
-const MOCK_USERS: Record<"partner" | "staff", Me> = {
-  partner: { id: "u-1", name: "Emma Hughes", email: "emma.hughes@northwind-dynamics.co.uk", role: "partner_admin", partnerId: "p-northwind" },
-  staff: { id: "s-1", name: "Alex Morgan", email: "alex.morgan@yavrio.com", role: "yavrio_staff", partnerId: null },
+type MockKind = "partner" | "staff" | "newcomer";
+const MOCK_USERS: Record<MockKind, Me> = {
+  partner: { id: "u-1", name: "Emma Hughes", email: "emma.hughes@northwind-dynamics.co.uk", role: "partner_admin", partnerId: "p-northwind", access: "active" },
+  staff: { id: "s-1", name: "Alex Morgan", email: "alex.morgan@yavrio.com", role: "yavrio_staff", partnerId: null, access: "active" },
+  // A Microsoft partner whose firm is not linked yet: shows the Request access flow.
+  newcomer: { id: "u-9", name: "Sam Patel", email: "sam.patel@contoso-consulting.com", role: "partner_member", partnerId: null, access: "none" },
 };
 const SCOPES = [import.meta.env.VITE_API_SCOPE ?? "User.Read"];
 
@@ -54,8 +58,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (USE_MOCKS) {
-      const saved = sessionStorage.getItem(MOCK_KEY) as "partner" | "staff" | null;
-      applyMe(saved ? MOCK_USERS[saved] : null);
+      const saved = sessionStorage.getItem(MOCK_KEY) as MockKind | null;
+      applyMe(saved && MOCK_USERS[saved] ? MOCK_USERS[saved] : null);
       return;
     }
     createMsal().then(async (app) => {
@@ -71,10 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }).catch(() => { setError("We could not start Microsoft sign-in."); setStatus("signedOut"); });
   }, [applyMe]);
 
-  const signIn = useCallback(async (opts?: { demoStaff?: boolean }) => {
+  const signIn = useCallback(async (opts?: { demoStaff?: boolean; demoNewcomer?: boolean }) => {
     setError(null);
     if (USE_MOCKS) {
-      const kind = opts?.demoStaff ? "staff" : "partner";
+      const kind: MockKind = opts?.demoStaff ? "staff" : opts?.demoNewcomer ? "newcomer" : "partner";
       sessionStorage.setItem(MOCK_KEY, kind);
       applyMe(MOCK_USERS[kind]);
       return;
@@ -99,5 +103,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.setImpersonation(i); setImp(i); qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "admin" });
   }, [qc]);
 
-  return <Ctx.Provider value={{ status, me, error, signIn, signOut, impersonation, setImpersonation }}>{children}</Ctx.Provider>;
+  /** Re-read who we are, e.g. after an access request changes the user's access state. */
+  const refreshMe = useCallback(async () => {
+    const m = await portalApi.getMe();
+    session.setMe(m); setMeState(m);
+  }, []);
+
+  return <Ctx.Provider value={{ status, me, error, signIn, signOut, refreshMe, impersonation, setImpersonation }}>{children}</Ctx.Provider>;
 }
