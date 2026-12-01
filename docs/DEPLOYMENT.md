@@ -57,6 +57,16 @@ GitHub variables: `VITE_AZURE_CLIENT_ID` = this app's client id; `VITE_API_SCOPE
 `https://login.microsoftonline.com/<their-tenant>/adminconsent?client_id=<portal-client-id>`
 Put that link in the partner welcome email.
 
+## 4. SharePoint lists and site access (one script)
+
+A SharePoint admin runs `scripts/provision-sharepoint.ps1` once (PnP.PowerShell 2.x). It creates the three Portal lists with the exact columns the API expects and gives the API app Read on the Sales & Marketing site and Write on the Partner Portal site. It is safe to run again.
+
+```powershell
+./scripts/provision-sharepoint.ps1 -TenantName yavrio -ApiAppId <api-client-id> -PnPClientId <your PnP app id>
+```
+
+The manual steps below are what the script does, for reference.
+
 ## 4. Give the API access to exactly two SharePoint sites
 
 `Sites.Selected` means the API can reach nothing until you grant a site. A SharePoint admin runs, in PowerShell with PnP.PowerShell (newer PnP versions name the cmdlet `Grant-PnPEntraIDAppSitePermission`; the Graph alternative is `POST /sites/{site-id}/permissions`):
