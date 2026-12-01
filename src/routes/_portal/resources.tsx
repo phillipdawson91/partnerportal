@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { EmptyState, ErrorState, PageHeader } from "@/components/portal/states";
 import { ResourceGrid } from "@/components/portal/ResourceCard";
 import { DeckPanel } from "@/components/portal/DeckPanel";
+import { Flag } from "@/components/portal/Flag";
 import { usePortal } from "@/components/portal/usePortal";
 import { q } from "@/services/queries";
 import type { Erp, Region, ResourceType } from "@/types/portal";
@@ -63,7 +64,7 @@ function Library() {
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="all">All regions</SelectItem>
-        {REGIONS.map((o) => <SelectItem key={o} value={o}>{REGION_NAME[o]}</SelectItem>)}
+        {REGIONS.map((o) => <SelectItem key={o} value={o}><span className="flex items-center gap-2"><Flag region={o} className="h-3.5" />{REGION_NAME[o]}</span></SelectItem>)}
       </SelectContent>
     </Select>
   );

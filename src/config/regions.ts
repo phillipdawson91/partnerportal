@@ -27,3 +27,6 @@ export const REGION_HUBS: RegionHub[] = [
 export const hubBySlug = (slug: string) => REGION_HUBS.find((h) => h.slug === slug.toLowerCase()) ?? null;
 /** A partner's home hub from their territory. Singapore and unknown territories use the UK hub. */
 export const hubForTerritory = (t: Region | null | undefined) => REGION_HUBS.find((h) => h.region === t) ?? REGION_HUBS[2]!;
+
+/** Flag artwork in /public/flags (flag-icons, MIT). Real images, because Windows does not draw emoji flags. */
+export const REGION_FLAG: Record<Region, string> = { UK: "/flags/gb.svg", EU: "/flags/eu.svg", US: "/flags/us.svg", Canada: "/flags/ca.svg", Singapore: "/flags/sg.svg" };

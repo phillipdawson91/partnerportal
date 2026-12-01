@@ -1,4 +1,4 @@
-# Demo site: the portal in demo mode (sample data, demo sign-in buttons, no Azure API or SharePoint).
+# Demo site: the whole portal in demo mode (sample data, demo sign-in buttons, no Azure API or SharePoint).
 # Push to the "demo" branch to update it. It deploys to a separate "demo" environment of the same
 # Static Web App, so the real site is untouched. The address is printed at the end of the deploy step.
 name: Deploy demo
@@ -25,7 +25,9 @@ jobs:
       - name: Build in demo mode
         env:
           VITE_USE_MOCKS: "true"
-          VITE_FEATURES: launch
+          # The demo shows the whole portal with sample data (Bips, journey, referrals, earnings),
+          # like the CRM's sample records. The real site stays on the launch set until the CRM API exists.
+          VITE_FEATURES: all
         run: bun run build
       - name: Deploy to the demo environment
         uses: Azure/static-web-apps-deploy@v1

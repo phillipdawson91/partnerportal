@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { ErrorState, ListSkeleton, Panel } from "@/components/portal/states";
 import { DeckPanel } from "@/components/portal/DeckPanel";
+import { Flag } from "@/components/portal/Flag";
 import { DarkDeckBackdrop } from "@/components/portal/BrandCover";
 import { usePortal } from "@/components/portal/usePortal";
 import { REGION_HUBS, hubBySlug, hubForTerritory, type RegionHub } from "@/config/regions";
@@ -87,14 +88,14 @@ function Hero({ hub, count, isHome, loading }: { hub: RegionHub; count: number; 
         <nav aria-label="Regions" className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">
           {REGION_HUBS.map((h) => (
             <Link key={h.slug} to="/regions/$region" params={{ region: h.slug }}
-              className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium ring-1 transition-colors",
+              className={cn("inline-flex shrink-0 items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-[13px] font-medium ring-1 transition-colors",
                 h.slug === hub.slug ? "bg-primary text-primary-foreground ring-primary" : "text-white/80 ring-white/20 hover:bg-white/10")}>
-              {h.name}
+              <Flag region={h.region} className="h-4" />{h.name}
             </Link>
           ))}
         </nav>
         <p className="text-sm font-medium text-[#0ceff6]">{isHome ? "Your regional hub" : "Regional hub"}</p>
-        <h1 className="mt-1 text-[28px] font-semibold leading-tight md:text-[40px]">Yavrio {hub.inName}</h1>
+        <h1 className="mt-1 flex items-center gap-3 text-[28px] font-semibold leading-tight md:text-[40px]"><Flag region={hub.region} className="h-7 md:h-9" />Yavrio {hub.inName}</h1>
         <p className="mt-2 max-w-2xl text-white/75">Pricing in {hub.currency}, material made for {hub.theName}, demos and your Yavrio contact, in one place.</p>
         <dl className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           <div className={fact}><dt className="flex items-center gap-1.5 text-xs text-white/60"><Globe2 className="h-3.5 w-3.5" aria-hidden />Currency</dt><dd className="mt-1 text-lg font-semibold">{hub.currency}</dd></div>
