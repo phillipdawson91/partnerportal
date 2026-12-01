@@ -45,8 +45,9 @@ jobs:
           VITE_USE_MOCKS: "false"
           VITE_API_BASE_URL: /api
           VITE_AZURE_TENANT: organizations
-          VITE_AZURE_CLIENT_ID: ${{ vars.VITE_AZURE_CLIENT_ID }}
-          VITE_API_SCOPE: ${{ vars.VITE_API_SCOPE }}
+          # Public sign-in ids (they ship in the browser bundle anyway); repo variables override them.
+          VITE_AZURE_CLIENT_ID: ${{ vars.VITE_AZURE_CLIENT_ID || '137c82a4-904c-46cb-ab4b-34a6c678fd6c' }}
+          VITE_API_SCOPE: ${{ vars.VITE_API_SCOPE || 'api://e5468dcf-5ae6-4ce0-837e-5a04b2b80b93/Portal.Access' }}
           VITE_FEATURES: ${{ vars.VITE_FEATURES || 'launch' }}
           VITE_RESOURCE_LIBRARY_URL: ${{ vars.VITE_RESOURCE_LIBRARY_URL }}
           VITE_PUSH_PUBLIC_KEY: ${{ vars.VITE_PUSH_PUBLIC_KEY }}
