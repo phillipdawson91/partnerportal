@@ -5,6 +5,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { USE_MOCKS } from "@/services/portalApi";
 
 export const Route = createFileRoute("/")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Sign in | Yavrio Partner Portal" },

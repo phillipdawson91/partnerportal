@@ -104,8 +104,8 @@ export function createMockDb() {
 
   const blob = "https://yavrio.blob.core.windows.net/resources";
   const THUMBS: Record<Resource["type"], string> = {
-    "Sales and product info": "/resources/sales.jpg", "Interactive demos": "/resources/demo.jpg",
-    "How-to guides": "/resources/guide.jpg", Pricing: "/resources/pricing.jpg", "Brand assets": "/resources/brand.jpg",
+    "Sales and product info": "/thumbnails/sales.jpg", "Interactive demos": "/thumbnails/demo.jpg",
+    "How-to guides": "/thumbnails/guide.jpg", Pricing: "/thumbnails/pricing.jpg", "Brand assets": "/thumbnails/brand.jpg",
   };
   const r = (id: number, title: string, type: Resource["type"], erp: Resource["erp"], regions: Resource["regions"], demo = false): Resource => ({
     id: `res-${id}`, title, type, erp, regions,

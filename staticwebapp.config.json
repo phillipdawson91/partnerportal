@@ -1,8 +1,22 @@
 {
+  "$comment": "Template. scripts/postbuild-swa.mjs copies this into dist/client and fills {{SCRIPT_HASHES}} with hashes of the shell's inline scripts.",
+  "platform": { "apiRuntime": "node:20" },
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/*.{png,jpg,jpeg,gif,svg,ico,css,js,json,woff,woff2}"]
+    "exclude": ["/api/*", "/assets/*", "/thumbnails/*", "/*.{png,jpg,jpeg,gif,svg,ico,css,js,json,webmanifest,txt,woff,woff2}"]
   },
-  "responseOverrides": { "404": { "rewrite": "/index.html", "statusCode": 200 } },
-  "globalHeaders": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" }
+  "routes": [
+    { "route": "/assets/*", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "route": "/index.html", "headers": { "cache-control": "no-cache" } },
+    { "route": "/push-sw.js", "headers": { "cache-control": "no-cache", "service-worker-allowed": "/" } }
+  ],
+  "mimeTypes": { ".webmanifest": "application/manifest+json" },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' {{SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://login.microsoftonline.com https://*.sharepoint.com; frame-src 'self' https://login.microsoftonline.com https://*.sharepoint.com https://app.arcade.software https://www.youtube-nocookie.com https://player.vimeo.com https://web.microsoftstream.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com"
+  }
 }
